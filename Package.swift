@@ -21,7 +21,7 @@ let package = Package(
         .trait(name: "Tagged")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Map"]),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
