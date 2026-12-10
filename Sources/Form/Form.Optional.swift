@@ -1,0 +1,42 @@
+public import Coder
+
+extension Form {
+
+    public struct Optional<Wrapped: Form.Coding> {
+        public let wrapped: Wrapped
+        public let nulls: Coder.Nulls
+
+        @inlinable
+        public init(_ wrapped: Wrapped, nulls: Coder.Nulls = .omitted) {
+            self.wrapped = wrapped
+            self.nulls = nulls
+        }
+    }
+}
+
+extension Form.Optional: Sendable where Wrapped: Sendable {}
+
+extension Form.Optional: Form.Coding {
+    public typealias Input = Form.Node
+    public typealias Output = Wrapped.Output?
+    public typealias Buffer = Form.Node
+    public typealias Failure = Form.Error
+
+    @inlinable
+    public func parse(_ input: inout Form.Node) throws(Form.Error) -> Wrapped.Output? {
+        switch input {
+        case .empty: nil
+        case .value("") where nulls == .written: nil
+        default: try wrapped.parse(&input)
+        }
+    }
+
+    @inlinable
+    public func serialize(_ output: borrowing Wrapped.Output?, into buffer: inout Form.Node) throws(Form.Error) {
+        guard let value = copy output else {
+            if nulls == .written { buffer = .value("") }
+            return
+        }
+        try wrapped.serialize(value, into: &buffer)
+    }
+}

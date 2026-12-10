@@ -1,0 +1,101 @@
+// swift-tools-version: 6.4
+
+import CompilerPluginSupport
+import PackageDescription
+
+let package = Package(
+    name: "form",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "Form", targets: ["Form"]),
+        .library(name: "Form Macros", targets: ["Form Macros"]),
+        .library(name: "Form Tagged", targets: ["Form Tagged"]),
+    ],
+    traits: [
+        .trait(name: "Tagged")
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Map"]),
+        .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
+    ],
+    targets: [
+        .target(
+            name: "Form",
+            dependencies: [
+                .product(name: "Coder", package: "coder"),
+                .product(name: "WHATWG URL Form Encoding", package: "whatwg-url"),
+            ]
+        ),
+        .macro(
+            name: "Form Macros Implementation",
+            dependencies: [
+                .product(name: "Coder Macro Support", package: "coder"),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Form Macros",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .target(name: "Form Macros Implementation"),
+            ]
+        ),
+        .target(
+            name: "Form Tagged",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+        .testTarget(
+            name: "Form Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+            ]
+        ),
+        .testTarget(
+            name: "Form Tagged Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form Tagged"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}

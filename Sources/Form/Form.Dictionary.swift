@@ -1,0 +1,60 @@
+public import Coder
+
+extension Form {
+
+    public struct Dictionary<Value: Form.Coding> {
+        public let value: Value
+
+        @inlinable
+        public init(_ value: Value) {
+            self.value = value
+        }
+    }
+}
+
+extension Form.Dictionary: Sendable where Value: Sendable {}
+
+extension Form.Dictionary: Form.Coding {
+    public typealias Input = Form.Node
+    public typealias Output = [Swift.String: Value.Output]
+    public typealias Buffer = Form.Node
+    public typealias Failure = Form.Error
+
+    @inlinable
+    public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Swift.String: Value.Output] {
+        switch input {
+        case .empty: return [:]
+        case .value: throw .shape(path: [], expected: "members")
+
+        case .members(let members):
+            var entries: [Swift.String: Value.Output] = [:]
+            for member in members {
+                var node = member.node
+                do throws(Form.Error) {
+                    entries[member.key] = try value.parse(&node)
+                } catch {
+                    throw error.within(member.key)
+                }
+            }
+            return entries
+        }
+    }
+
+    @inlinable
+    public func serialize(_ output: borrowing [Swift.String: Value.Output], into buffer: inout Form.Node) throws(Form.Error) {
+        var members: [Form.Node.Member] = []
+        for (key, entry) in (copy output).sorted(by: { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }) {
+            guard !key.isEmpty, !key.contains("["), !key.contains("]") else {
+                throw .invalid(path: [], value: key, expected: "a key that is not empty and holds no bracket")
+            }
+            var node = Form.Node.empty
+            do throws(Form.Error) {
+                try value.serialize(entry, into: &node)
+            } catch {
+                throw error.within(key)
+            }
+            members.append(Form.Node.Member(key: key, node: node))
+        }
+        buffer = members.isEmpty ? .empty : .members(members)
+    }
+}

@@ -1,0 +1,87 @@
+import Coder_Macro_Support
+import SwiftDiagnostics
+import SwiftSyntax
+import SwiftSyntaxBuilder
+import SwiftSyntaxMacros
+
+public enum FormMacro {}
+
+extension FormMacro: MemberMacro {
+    public static func expansion(
+        of node: AttributeSyntax,
+        providingMembersOf declaration: some DeclGroupSyntax,
+        conformingTo protocols: [TypeSyntax],
+        in context: some MacroExpansionContext
+    ) -> [DeclSyntax] {
+        guard let record = declaration.as(StructDeclSyntax.self) else {
+            context.diagnose(Diagnostic(node: node, message: Message(text: "@Form codes a struct only")))
+            return []
+        }
+        let name = (context.owners + [record.name.trimmedDescription]).joined(separator: ".")
+        let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
+        let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
+        let list = members.map(\.expression).joined(separator: ",\n")
+        let labels = record.labels(for: members.map(\.name))
+        let arguments = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
+        let values = members.map { "output.\($0.name)" }
+        let tuple = values.count == 1 ? values[0] : "(\(values.joined(separator: ", ")))"
+        return [
+            """
+            \(raw: access)struct Fields: Form.Coding {
+                \(raw: access)let record = Form.Record(
+                    \(raw: list)
+                )
+
+                \(raw: access)init() {}
+
+                \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> \(raw: name) {
+                    \(raw: members.isEmpty ? "_" : "let output") = try record.parse(&input)
+                    return \(raw: name)(\(raw: arguments.joined(separator: ", ")))
+                }
+
+                \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout Form.Node) throws(Form.Error) {
+                    try record.serialize(\(raw: tuple), into: &buffer)
+                }
+            }
+            """,
+            "\(raw: access)static var fields: Self.Fields { Self.Fields() }",
+        ]
+    }
+}
+
+extension FormMacro {
+    static func keys(in node: AttributeSyntax, context: some MacroExpansionContext) -> Member.Keys {
+        switch node.option("keys") {
+        case nil, "declared": return .declared
+        case "snake": return .snake
+
+        case let other?:
+            context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `keys:` only as `.declared` or `.snake`, not `\(other)`")))
+            return .declared
+        }
+    }
+
+    static func nulls(in node: AttributeSyntax, context: some MacroExpansionContext) -> Member.Nulls {
+        switch node.option("nulls") {
+        case nil, "omitted": return .omitted
+        case "written": return .written
+
+        case let other?:
+            context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `nulls:` only as `.written` or `.omitted`, not `\(other)`")))
+            return .omitted
+        }
+    }
+}
+
+extension FormMacro: ExtensionMacro {
+    public static func expansion(
+        of node: AttributeSyntax,
+        attachedTo declaration: some DeclGroupSyntax,
+        providingExtensionsOf type: some TypeSyntaxProtocol,
+        conformingTo protocols: [TypeSyntax],
+        in context: some MacroExpansionContext
+    ) throws -> [ExtensionDeclSyntax] {
+        guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
+        return [try ExtensionDeclSyntax("extension \(type.trimmed): Form.Coded {}")]
+    }
+}
