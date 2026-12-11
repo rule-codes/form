@@ -18,14 +18,15 @@ extension Macro: MemberMacro {
             context.diagnose(Diagnostic(node: node, message: Message(text: "@Form codes a struct only")))
             return []
         }
-        let name = (context.owners + [record.name.trimmedDescription]).joined(separator: ".")
+        let arguments = record.genericParameterClause.map { "<" + $0.parameters.map(\.name.text).joined(separator: ", ") + ">" } ?? ""
+        let name = (context.owners + [record.name.trimmedDescription + arguments]).joined(separator: ".")
         let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
         let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
         let list = members.map(\.expression).joined(separator: ",\n")
         let labels = record.labels(for: members.map(\.name))
-        let arguments = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
-        let values = members.map { "output.\($0.name)" }
-        let tuple = values.count == 1 ? values[0] : "(\(values.joined(separator: ", ")))"
+        let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
+        let outputs = members.map { "output.\($0.name)" }
+        let tuple = outputs.count == 1 ? outputs[0] : "(\(outputs.joined(separator: ", ")))"
         return [
             """
             \(raw: access)struct Fields: Form.Coding {
@@ -37,7 +38,7 @@ extension Macro: MemberMacro {
 
                 \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> \(raw: name) {
                     \(raw: members.isEmpty ? "_" : "let output") = try record.parse(&input)
-                    return \(raw: name)(\(raw: arguments.joined(separator: ", ")))
+                    return \(raw: name)(\(raw: values.joined(separator: ", ")))
                 }
 
                 \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout Form.Node) throws(Form.Error) {
