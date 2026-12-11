@@ -16,14 +16,21 @@ let package = Package(
         .library(name: "Form", targets: ["Form"]),
         .library(name: "Form Macros", targets: ["Form Macros"]),
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
+        .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
+        .library(name: "Form IETF RFC 3986", targets: ["Form IETF RFC 3986"]),
     ],
     traits: [
-        .trait(name: "Tagged")
+        .trait(name: "IETF_RFC_3986"),
+        .trait(name: "ISO_4217"),
+        .trait(name: "Tagged"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
@@ -32,6 +39,7 @@ let package = Package(
             name: "Form",
             dependencies: [
                 .product(name: "Coder", package: "coder"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "WHATWG URL Form Encoding", package: "whatwg-url"),
             ]
         ),
@@ -62,6 +70,22 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
+        .target(
+            name: "Form ISO 4217",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "ISO 4217", package: "iso-4217"),
+            ]
+        ),
+        .target(
+            name: "Form IETF RFC 3986",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
         .testTarget(
             name: "Form Tests",
             dependencies: [
@@ -80,6 +104,26 @@ let package = Package(
                 .target(name: "Form Tagged"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+        .testTarget(
+            name: "Form ISO 4217 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form ISO 4217"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "ISO 4217", package: "iso-4217"),
+            ]
+        ),
+        .testTarget(
+            name: "Form IETF RFC 3986 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form IETF RFC 3986"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
     ],

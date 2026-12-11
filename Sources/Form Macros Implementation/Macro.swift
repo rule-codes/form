@@ -19,7 +19,8 @@ extension Macro: MemberMacro {
             return []
         }
         let arguments = record.genericParameterClause.map { "<" + $0.parameters.map(\.name.text).joined(separator: ", ") + ">" } ?? ""
-        let name = (context.owners + [record.name.trimmedDescription + arguments]).joined(separator: ".")
+        let bare = record.name.trimmedDescription
+        let name = (["Fields", "Input", "Output", "Buffer", "Failure"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
         let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
         let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
         let list = members.map(\.expression).joined(separator: ",\n")

@@ -16,6 +16,12 @@ extension `Form JSON Tests` {
         var note: String?
     }
 
+    @Coded(keys: .snake, nulls: .omitted)
+    @Form(keys: .snake)
+    struct Item: Equatable, Sendable {
+        var quantity: Cardinal
+    }
+
     enum Reference: String, Equatable, Sendable, Form.Coded, JSON.Coded {
         case first = "cs_1"
     }
@@ -38,10 +44,35 @@ extension `Form JSON Tests` {
         }
 
         @Test
+        func `codes a record nested in a generic record`() throws {
+            let cursor = Page<Reference>.Cursor(endingBefore: .first)
+            #expect(try Page<Reference>.Cursor.fields.pairs(cursor) == [Form.Pair("ending_before", "cs_1")])
+            #expect(try Page<Reference>.Cursor.fields.parse("ending_before=cs_1") == cursor)
+            #expect(try Page<Reference>.Cursor.coder.parse(#"{"ending_before":"cs_1"}"#) == cursor)
+        }
+
+        @Test
+        func `codes a count as a whole number from 0`() throws {
+            let item = Item(quantity: 2)
+            #expect(try Item.fields.pairs(item) == [Form.Pair("quantity", "2")])
+            #expect(try Item.fields.parse("quantity=2") == item)
+            #expect(try Item.coder.parse(#"{"quantity":2}"#) == item)
+            #expect(throws: Form.Error.self) { try Item.fields.parse("quantity=-1") }
+        }
+
+        @Test
         func `codes the same keys as a form and as JSON`() throws {
             let request = Request(link: "https://example.com", unitAmount: 5, note: nil)
             #expect(try Request.fields.pairs(request) == [Form.Pair("url", "https://example.com"), Form.Pair("unit_amount", "5")])
             #expect(try Request.coder.parse(#"{"url":"https://example.com","unit_amount":5}"#) == request)
         }
+    }
+}
+
+extension `Form JSON Tests`.Page {
+    @Coded(keys: .snake, nulls: .omitted)
+    @Form(keys: .snake)
+    struct Cursor: Equatable, Sendable {
+        var endingBefore: ID?
     }
 }
