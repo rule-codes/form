@@ -1,12 +1,12 @@
 import SwiftDiagnostics
 
-extension FormMacro {
+extension Macro {
     struct Message {
         let text: String
     }
 }
 
-extension FormMacro.Message: DiagnosticMessage {
+extension Macro.Message: DiagnosticMessage {
     var message: String { text }
     var diagnosticID: MessageID { MessageID(domain: "Form", id: "Form") }
     var severity: DiagnosticSeverity { .error }

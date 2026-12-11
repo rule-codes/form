@@ -2,7 +2,7 @@ public import Coder
 
 extension Form {
 
-    public struct Dictionary<Value: Form.Coding> {
+    @frozen public struct Dictionary<Value: Form.Coding> {
         public let value: Value
 
         @inlinable

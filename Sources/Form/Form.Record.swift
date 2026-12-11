@@ -2,7 +2,7 @@ public import Coder
 
 extension Form {
 
-    public struct Record<each Value: Form.Coding> {
+    @frozen public struct Record<each Value: Form.Coding> {
 
         public let members: (repeat Form.Member<each Value>)
 

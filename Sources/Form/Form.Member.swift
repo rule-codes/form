@@ -2,7 +2,7 @@ public import Coder
 
 extension Form {
 
-    public struct Member<Value: Form.Coding> {
+    @frozen public struct Member<Value: Form.Coding> {
         public let key: Swift.String
         public let value: Value
         public let absent: Value.Output?

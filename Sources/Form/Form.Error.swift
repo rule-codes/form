@@ -1,6 +1,6 @@
 extension Form {
 
-    public enum Error: Swift.Error, Sendable, Hashable {
+    @frozen public enum Error: Swift.Error, Sendable, Hashable {
         case missing(path: [Swift.String])
         case invalid(path: [Swift.String], value: Swift.String, expected: Swift.String)
         case shape(path: [Swift.String], expected: Swift.String)

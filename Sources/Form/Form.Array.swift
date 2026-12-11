@@ -2,7 +2,7 @@ public import Coder
 
 extension Form {
 
-    public struct Array<Element: Form.Coding> {
+    @frozen public struct Array<Element: Form.Coding> {
         public let element: Element
 
         @inlinable

@@ -1,1 +1,1 @@
-public enum Form {}
+@frozen public enum Form {}

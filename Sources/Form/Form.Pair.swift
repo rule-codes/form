@@ -1,6 +1,6 @@
 extension Form {
 
-    public struct Pair: Sendable, Hashable {
+    @frozen public struct Pair: Sendable, Hashable {
         public let name: Swift.String
         public let value: Swift.String
 

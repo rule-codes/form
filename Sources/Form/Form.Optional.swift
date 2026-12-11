@@ -2,7 +2,7 @@ public import Coder
 
 extension Form {
 
-    public struct Optional<Wrapped: Form.Coding> {
+    @frozen public struct Optional<Wrapped: Form.Coding> {
         public let wrapped: Wrapped
         public let nulls: Coder.Nulls
 

@@ -2,7 +2,7 @@ import Coder
 
 extension Form {
 
-    public struct Scalar<Value: LosslessStringConvertible> {
+    @frozen public struct Scalar<Value: LosslessStringConvertible> {
 
         @inlinable
         public init() {}

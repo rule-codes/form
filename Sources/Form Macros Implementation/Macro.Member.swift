@@ -1,7 +1,7 @@
 import Coder_Macro_Support
 import SwiftSyntax
 
-extension FormMacro {
+extension Macro {
     struct Member {
         let name: String
         let key: String
@@ -11,7 +11,7 @@ extension FormMacro {
     }
 }
 
-extension FormMacro.Member {
+extension Macro.Member {
     static func all(of record: StructDeclSyntax, keys: Keys, nulls: Nulls) -> [Self] {
         record.stored.map { name, type, attributes in
             let key = attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""

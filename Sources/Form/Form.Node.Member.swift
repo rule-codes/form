@@ -1,6 +1,6 @@
 extension Form.Node {
 
-    public struct Member: Sendable, Hashable {
+    @frozen public struct Member: Sendable, Hashable {
         public let key: Swift.String
         public let node: Form.Node
 
