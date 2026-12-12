@@ -1,6 +1,6 @@
 extension Form {
 
-    @frozen public indirect enum Node: Sendable, Hashable {
+    @frozen public enum Node: Sendable, Hashable {
         case empty
         case value(Swift.String)
         case members([Form.Node.Member])

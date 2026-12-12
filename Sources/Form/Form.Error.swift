@@ -13,10 +13,20 @@ extension Form.Error {
     @inlinable
     public func within(_ key: Swift.String) -> Self {
         switch self {
-        case .missing(let path): .missing(path: [key] + path)
-        case .invalid(let path, let value, let expected): .invalid(path: [key] + path, value: value, expected: expected)
-        case .shape(let path, let expected): .shape(path: [key] + path, expected: expected)
+        case .missing(let path): .missing(path: Self.path(key, path))
+        case .invalid(let path, let value, let expected):
+            .invalid(path: Self.path(key, path), value: value, expected: expected)
+        case .shape(let path, let expected): .shape(path: Self.path(key, path), expected: expected)
         case .repeated: self
         }
+    }
+
+    @inlinable
+    static func path(_ key: Swift.String, _ path: [Swift.String]) -> [Swift.String] {
+        var result: [Swift.String] = []
+        result.reserveCapacity(path.count + 1)
+        result.append(key)
+        result.append(contentsOf: path)
+        return result
     }
 }
