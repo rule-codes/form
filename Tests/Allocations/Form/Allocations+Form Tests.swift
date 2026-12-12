@@ -10,21 +10,21 @@
 
         @Test
         func `Form.Coding.parse(_:) by hand`() {
-            Self.record("Form.Coding.parse(_:)", expected: 0) {
+            Self.record("Form.Coding.parse(_:)", expected: 6) {
                 Benchmark.consume(try? Self.coding.parse(Self.pairs))
             }
         }
 
         @Test
         func `Form.Node.init(_:) by hand`() {
-            Self.record("Form.Node.init(_:)", expected: 0) {
+            Self.record("Form.Node.init(_:)", expected: 4) {
                 Benchmark.consume(try? Form.Node(Self.pairs))
             }
         }
 
         @Test
         func `Form.Error.within(_:) by hand`() {
-            Self.record("Form.Error.within(_:)", expected: 0) {
+            Self.record("Form.Error.within(_:)", expected: 1) {
                 Benchmark.consume(Self.failure.within("c"))
             }
         }
