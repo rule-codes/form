@@ -22,6 +22,7 @@ let package = Package(
     traits: [
         .trait(name: "IETF_RFC_3986"),
         .trait(name: "ISO_4217"),
+        .trait(name: "Macros", description: "Form Macros, which take swift-syntax"),
         .trait(name: "Tagged"),
         .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
     ],
