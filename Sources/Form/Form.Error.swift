@@ -14,9 +14,12 @@ extension Form.Error {
     public func within(_ key: Swift.String) -> Self {
         switch self {
         case .missing(let path): .missing(path: Self.path(key, path))
+
         case .invalid(let path, let value, let expected):
             .invalid(path: Self.path(key, path), value: value, expected: expected)
+
         case .shape(let path, let expected): .shape(path: Self.path(key, path), expected: expected)
+
         case .repeated: self
         }
     }

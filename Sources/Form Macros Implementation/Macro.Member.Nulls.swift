@@ -1,6 +1,8 @@
-extension Macro.Member {
-    enum Nulls {
-        case written
-        case omitted
+#if Macros
+    extension Macro.Member {
+        enum Nulls {
+            case written
+            case omitted
+        }
     }
-}
+#endif

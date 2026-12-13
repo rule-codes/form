@@ -11,14 +11,14 @@
         @Test
         func `Form.Coding.parse(_:) by hand`() {
             Self.record("Form.Coding.parse(_:)", expected: 6) {
-                Benchmark.consume(try? Self.coding.parse(Self.pairs))
+                do { Benchmark.consume(try Self.coding.parse(Self.pairs)) } catch {}
             }
         }
 
         @Test
         func `Form.Node.init(_:) by hand`() {
             Self.record("Form.Node.init(_:)", expected: 4) {
-                Benchmark.consume(try? Form.Node(Self.pairs))
+                do { Benchmark.consume(try Form.Node(Self.pairs)) } catch {}
             }
         }
 

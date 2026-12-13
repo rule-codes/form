@@ -23,9 +23,18 @@ let package = Package(
         .trait(name: "IETF_RFC_3986"),
         .trait(name: "ISO_4217"),
         .trait(name: "Tagged"),
+        .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Map", "Macros", "Syntax"]),
+        .package(
+            url: "https://github.com/rule-codes/coder",
+            branch: "main",
+            traits: [
+                "Map",
+                .trait(name: "Macros", condition: .when(traits: ["Macros"])),
+                .trait(name: "Syntax", condition: .when(traits: ["Macros"])),
+            ]
+        ),
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),

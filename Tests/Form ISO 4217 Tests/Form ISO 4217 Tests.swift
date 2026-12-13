@@ -1,4 +1,4 @@
-#if ISO_4217
+#if ISO_4217 && Macros
     import Coder_Macros
     import Form
     import Form_ISO_4217

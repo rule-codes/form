@@ -1,4 +1,4 @@
-#if IETF_RFC_3986
+#if IETF_RFC_3986 && Macros
     import Coder_Macros
     import Form
     import Form_IETF_RFC_3986
