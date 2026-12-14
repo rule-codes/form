@@ -7,6 +7,7 @@ extension Form {
         public let value: Value
         public let absent: Value.Output?
         public let prefixed: Swift.Bool
+        public let omits: (@Sendable (Value.Output) -> Swift.Bool)?
 
         @inlinable
         public init(_ key: Swift.String, _ value: Value, absent: Value.Output? = nil) {
@@ -14,6 +15,22 @@ extension Form {
             self.value = value
             self.absent = absent
             self.prefixed = false
+            self.omits = nil
+        }
+
+        @inlinable
+        public init(_ key: Swift.String, _ value: Value, absent: Value.Output, omitted: Form.Absent)
+        where Value.Output: Swift.Equatable & Swift.Sendable {
+            self.key = key
+            self.value = value
+            self.absent = absent
+            self.prefixed = false
+            if omitted == .omitted {
+                let equal: @Sendable (Value.Output) -> Swift.Bool = { output in output == absent }
+                self.omits = equal
+            } else {
+                self.omits = nil
+            }
         }
 
         @inlinable
@@ -22,6 +39,7 @@ extension Form {
             self.value = value
             self.absent = absent
             self.prefixed = true
+            self.omits = nil
         }
     }
 }
@@ -43,6 +61,7 @@ extension Form.Member {
 
     @inlinable
     internal func write(_ output: borrowing Value.Output, into members: inout [Form.Node.Member]) throws(Form.Error) {
+        if let omits, omits(copy output) { return }
         var child = Form.Node.empty
         do throws(Form.Error) {
             try value.serialize(output, into: &child)

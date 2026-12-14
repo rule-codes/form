@@ -10,14 +10,15 @@
             let absent: String?
             let nulls: Nulls
             let arrays: Arrays
+            let omitted: Bool
         }
     }
 
     extension Macro.Member {
-        static func all(of record: StructDeclSyntax, keys: Keys, nulls: Nulls, arrays: Arrays) -> [Self] {
+        static func all(of record: StructDeclSyntax, keys: Keys, nulls: Nulls, arrays: Arrays, omitted: Bool) -> [Self] {
             record.stored.map { name, type, attributes in
                 let key = attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
-                return Self(name: name, key: key, type: type, absent: attributes.argument(of: "Absent"), nulls: nulls, arrays: arrays)
+                return Self(name: name, key: key, type: type, absent: attributes.argument(of: "Absent"), nulls: nulls, arrays: arrays, omitted: omitted)
             }
         }
 
@@ -39,7 +40,7 @@
         }
 
         var expression: String {
-            "Form.Member(\(key), \(Self.coder(for: type, nulls: nulls, arrays: arrays))\(absent.map { ", absent: \($0)" } ?? ""))"
+            "Form.Member(\(key), \(Self.coder(for: type, nulls: nulls, arrays: arrays))\(absent.map { ", absent: \($0)\(omitted ? ", omitted: .omitted" : "")" } ?? ""))"
         }
     }
 #endif
