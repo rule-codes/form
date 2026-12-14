@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "Form Macros", targets: ["Form Macros"]),
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
         .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
+        .library(name: "Form ISO 639", targets: ["Form ISO 639"]),
         .library(name: "Form IETF RFC 3986", targets: ["Form IETF RFC 3986"]),
         .library(name: "Form IETF RFC 4122", targets: ["Form IETF RFC 4122"]),
         .library(name: "Form Domain", targets: ["Form Domain"]),
@@ -26,6 +27,7 @@ let package = Package(
         .trait(name: "IETF_RFC_4122"),
         .trait(name: "Domain"),
         .trait(name: "ISO_4217"),
+        .trait(name: "ISO_639"),
         .trait(name: "Tagged"),
         .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
     ],
@@ -43,6 +45,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
@@ -91,6 +94,14 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "ISO 4217", package: "iso-4217"),
+            ]
+        ),
+        .target(
+            name: "Form ISO 639",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "ISO 639", package: "iso-639"),
             ]
         ),
         .target(
@@ -145,6 +156,16 @@ let package = Package(
                 .target(name: "Form ISO 4217"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "ISO 4217", package: "iso-4217"),
+            ]
+        ),
+        .testTarget(
+            name: "Form ISO 639 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form ISO 639"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "ISO 639", package: "iso-639"),
             ]
         ),
         .testTarget(
