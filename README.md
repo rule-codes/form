@@ -18,3 +18,4 @@ Use this package when you send or read `application/x-www-form-urlencoded` name 
 - A name whose brackets do not close, or that has text after a closing bracket, is one plain name.
 - `text(_:)` escapes every byte but letters, digits, `*`, `-`, `.` and `_`, brackets included, and writes a space as `+`; `parse(_:)` reads `+` as a space.
 - A `Tagged` value, with the `Form Tagged` product, is `Form.Coded` when its underlying value is, and is read and written as that value.
+- An `IETF.RFC.`4122`.UUID`, with the `Form IETF RFC 4122` product and the trait `IETF_RFC_4122`, is written as its hyphenated text in lowercase and read in either case; a text that is no UUID is refused.

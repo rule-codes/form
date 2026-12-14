@@ -18,10 +18,12 @@ let package = Package(
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
         .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
         .library(name: "Form IETF RFC 3986", targets: ["Form IETF RFC 3986"]),
+        .library(name: "Form IETF RFC 4122", targets: ["Form IETF RFC 4122"]),
         .library(name: "Form Domain", targets: ["Form Domain"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3986"),
+        .trait(name: "IETF_RFC_4122"),
         .trait(name: "Domain"),
         .trait(name: "ISO_4217"),
         .trait(name: "Tagged"),
@@ -42,6 +44,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
@@ -99,6 +102,14 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Form IETF RFC 4122",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+            ]
+        ),
+        .target(
             name: "Form Domain",
             dependencies: [
                 .target(name: "Form"),
@@ -144,6 +155,16 @@ let package = Package(
                 .target(name: "Form IETF RFC 3986"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .testTarget(
+            name: "Form IETF RFC 4122 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form IETF RFC 4122"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
             ]
         ),
         .testTarget(
