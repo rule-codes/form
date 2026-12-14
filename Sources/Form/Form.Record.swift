@@ -22,7 +22,10 @@ extension Form.Record: Form.Coding {
 
     @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Output {
-        if case .value = input { throw .shape(path: [], expected: "members") }
+        switch input {
+        case .value, .values: throw .shape(path: [], expected: "members")
+        case .empty, .members: break
+        }
         let node = input
         return (repeat try (each members).read(from: node))
     }

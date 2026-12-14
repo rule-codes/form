@@ -24,7 +24,7 @@ extension Form.Array: Form.Coding {
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Element.Output] {
         switch input {
         case .empty: return []
-        case .value: throw .shape(path: [], expected: "elements")
+        case .value, .values: throw .shape(path: [], expected: "elements")
 
         case .members(let members):
             let ordered = try Self.ordered(members)

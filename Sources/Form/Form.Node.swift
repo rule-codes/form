@@ -3,6 +3,7 @@ extension Form {
     @frozen public enum Node: Sendable, Hashable {
         case empty
         case value(Swift.String)
+        case values([Swift.String])
         case members([Form.Node.Member])
     }
 }
@@ -25,6 +26,15 @@ extension Form.Node {
         guard case .members(let members) = self else { return .empty }
         return members.first { $0.key == key }?.node ?? .empty
     }
+
+    public func members(prefixed prefix: Swift.String) -> Self {
+        guard case .members(let members) = self else { return .empty }
+        let named = members.compactMap { member -> Member? in
+            guard member.key.count > prefix.count, member.key.hasPrefix(prefix) else { return nil }
+            return Member(key: Swift.String(member.key.dropFirst(prefix.count)), node: member.node)
+        }
+        return named.isEmpty ? .empty : .members(named)
+    }
 }
 
 extension Form.Node {
@@ -39,14 +49,18 @@ extension Form.Node {
 
     func inserting(_ value: Swift.String, at path: ArraySlice<Swift.String>, name: Swift.String) throws(Form.Error) -> Self {
         guard let key = path.first else {
-            guard self == .empty else { throw .repeated(name: name) }
-            return .value(value)
+            switch self {
+            case .empty: return .value(value)
+            case .value(let first): return .values([first, value])
+            case .values(let values): return .values(values + [value])
+            case .members: throw .repeated(name: name)
+            }
         }
         var members: [Member]
         switch self {
         case .empty: members = []
         case .members(let existing): members = existing
-        case .value: throw .repeated(name: name)
+        case .value, .values: throw .repeated(name: name)
         }
         let rest = path.dropFirst()
         guard !key.isEmpty, let index = members.firstIndex(where: { $0.key == key }) else {
@@ -61,6 +75,7 @@ extension Form.Node {
         switch self {
         case .empty: []
         case .value(let value): name.map { [Form.Pair($0, value)] } ?? []
+        case .values(let values): name.map { name in values.map { Form.Pair(name, $0) } } ?? []
 
         case .members(let members):
             members.flatMap { member in member.node.pairs(named: name.map { "\($0)[\(member.key)]" } ?? member.key) }

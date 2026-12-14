@@ -20,7 +20,7 @@ extension Form.Error {
 
         case .shape(let path, let expected): .shape(path: Self.path(key, path), expected: expected)
 
-        case .repeated: self
+        case .repeated(let name): .repeated(name: name.isEmpty ? key : "\(key)[\(name)]")
         }
     }
 

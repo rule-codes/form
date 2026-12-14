@@ -22,6 +22,7 @@ extension Form.Scalar: Form.Coding {
         switch input {
         case .empty: throw .missing(path: [])
         case .members: throw .shape(path: [], expected: "a value")
+        case .values: throw .repeated(name: "")
 
         case .value(let text):
             guard let value = Value(text) else {

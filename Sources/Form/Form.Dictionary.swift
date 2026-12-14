@@ -24,7 +24,7 @@ extension Form.Dictionary: Form.Coding {
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Swift.String: Value.Output] {
         switch input {
         case .empty: return [:]
-        case .value: throw .shape(path: [], expected: "members")
+        case .value, .values: throw .shape(path: [], expected: "members")
 
         case .members(let members):
             var entries: [Swift.String: Value.Output] = [:]
