@@ -23,7 +23,7 @@
             let bare = record.name.trimmedDescription
             let name = (["Fields", "Input", "Output", "Buffer", "Failure"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
-            let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
+            let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context), arrays: Self.arrays(in: node, context: context))
             let list = members.map(\.expression).joined(separator: ",\n")
             let labels = record.labels(for: members.map(\.name))
             let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
@@ -62,6 +62,17 @@
             case let other?:
                 context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `keys:` only as `.declared` or `.snake`, not `\(other)`")))
                 return .declared
+            }
+        }
+
+        static func arrays(in node: AttributeSyntax, context: some MacroExpansionContext) -> Member.Arrays {
+            switch node.option("arrays") {
+            case nil, "indexed": return .indexed
+            case "repeated": return .repeated
+
+            case let other?:
+                context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `arrays:` only as `.indexed` or `.repeated`, not `\(other)`")))
+                return .indexed
             }
         }
 
