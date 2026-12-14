@@ -33,6 +33,16 @@
             var unitAmount: Int
         }
 
+        enum Size: String, Form.Coded, Equatable, Sendable {
+            case small
+        }
+
+        @Form
+        struct Choice: Equatable, Sendable {
+            var size: Size?
+            var note: String?
+        }
+
         static let outer = Outer(a: Inner(b: 1), list: ["x", "y"], map: ["k": 2], note: nil, renamed: true, count: 3)
 
         @Suite
@@ -73,6 +83,12 @@
                 #expect(try Unset.fields.pairs(Unset(note: nil)) == [Form.Pair("note", "")])
                 #expect(try Unset.fields.parse([Form.Pair("note", "")]) == Unset(note: nil))
                 #expect(try Unset.fields.parse([]) == Unset(note: nil))
+            }
+
+            @Test
+            func `an empty value reads as absent where the value cannot be empty, and as empty where it can`() throws {
+                #expect(try Choice.fields.parse([Form.Pair("size", ""), Form.Pair("note", "")]) == Choice(size: nil, note: ""))
+                #expect(throws: Form.Error.self) { try Choice.fields.parse([Form.Pair("size", "large")]) }
             }
 
             @Test

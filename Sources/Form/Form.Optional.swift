@@ -25,9 +25,17 @@ extension Form.Optional: Form.Coding {
     @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Wrapped.Output? {
         switch input {
-        case .empty: nil
-        case .value("") where nulls == .written: nil
-        default: try wrapped.parse(&input)
+        case .empty: return nil
+        case .value("") where nulls == .written: return nil
+
+        case .value(""):
+            do throws(Form.Error) {
+                return try wrapped.parse(&input)
+            } catch {
+                return nil
+            }
+
+        default: return try wrapped.parse(&input)
         }
     }
 
