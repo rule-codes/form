@@ -18,9 +18,11 @@ let package = Package(
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
         .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
         .library(name: "Form IETF RFC 3986", targets: ["Form IETF RFC 3986"]),
+        .library(name: "Form Domain", targets: ["Form Domain"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3986"),
+        .trait(name: "Domain"),
         .trait(name: "ISO_4217"),
         .trait(name: "Tagged"),
         .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
@@ -40,6 +42,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
@@ -95,6 +98,14 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
+        .target(
+            name: "Form Domain",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Domain", package: "domain"),
+            ]
+        ),
         .testTarget(
             name: "Form Tests",
             dependencies: [
@@ -133,6 +144,15 @@ let package = Package(
                 .target(name: "Form IETF RFC 3986"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .testTarget(
+            name: "Form Domain Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+                .target(name: "Form Domain"),
+                .product(name: "Domain", package: "domain"),
             ]
         ),
     ],
