@@ -25,6 +25,7 @@
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
             let members = Member.all(
                 of: record,
+                qualified: name,
                 keys: Self.keys(in: node, context: context),
                 nulls: Self.nulls(in: node, context: context),
                 arrays: Self.arrays(in: node, context: context),
