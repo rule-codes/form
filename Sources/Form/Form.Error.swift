@@ -25,11 +25,11 @@ extension Form.Error {
     }
 
     @inlinable
-    static func path(_ key: Swift.String, _ path: [Swift.String]) -> [Swift.String] {
+    static func path(_ key: Swift.String, _ outer: [Swift.String]) -> [Swift.String] {
         var result: [Swift.String] = []
-        result.reserveCapacity(path.count + 1)
+        result.reserveCapacity(outer.count + 1)
         result.append(key)
-        result.append(contentsOf: path)
+        result.append(contentsOf: outer)
         return result
     }
 }
