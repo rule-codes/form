@@ -43,6 +43,11 @@
             var note: String?
         }
 
+        @Form
+        struct Weighed: Equatable, Sendable {
+            var weight: Double
+        }
+
         static let outer = Outer(a: Inner(b: 1), list: ["x", "y"], map: ["k": 2], note: nil, renamed: true, count: 3)
 
         @Suite
@@ -106,6 +111,12 @@
             @Test
             func `a round trip gives the same value`() throws {
                 #expect(try Outer.fields.parse(Outer.fields.pairs(outer)) == outer)
+            }
+
+            @Test
+            func `a double is written as its description and read back`() throws {
+                #expect(try Weighed.fields.pairs(Weighed(weight: 1.5)) == [Form.Pair("weight", "1.5")])
+                #expect(try Weighed.fields.parse([Form.Pair("weight", "1.5")]) == Weighed(weight: 1.5))
             }
 
             @Test

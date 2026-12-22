@@ -9,8 +9,6 @@ extension Form {
     }
 }
 
-extension Form.Scalar: Sendable {}
-
 extension Form.Scalar: Form.Coding {
     public typealias Input = Form.Node
     public typealias Output = Value
@@ -37,3 +35,6 @@ extension Form.Scalar: Form.Coding {
         buffer = .value((copy output).description)
     }
 }
+
+extension Form.Scalar: Swift.Equatable where Value: Swift.Equatable {}
+extension Form.Scalar: Swift.Hashable where Value: Swift.Hashable {}

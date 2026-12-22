@@ -1,6 +1,6 @@
 extension Form {
 
-    @frozen public enum Node: Sendable, Hashable {
+    @frozen public enum Node: Hashable {
         case empty
         case value(Swift.String)
         case values([Swift.String])
@@ -13,7 +13,7 @@ extension Form.Node {
     public init(_ pairs: [Form.Pair]) throws(Form.Error) {
         var node = Self.empty
         for pair in pairs {
-            node = try node.inserting(pair.value, at: Self.path(pair.name)[...], name: pair.name)
+            node = try node.inserting(pair.value, at: ArraySlice(Self.path(pair.name)), name: pair.name)
         }
         self = node
     }
@@ -74,8 +74,8 @@ extension Form.Node {
     func pairs(named name: Swift.String?) -> [Form.Pair] {
         switch self {
         case .empty: []
-        case .value(let value): name.map { [Form.Pair($0, value)] } ?? []
-        case .values(let values): name.map { name in values.map { Form.Pair(name, $0) } } ?? []
+        case .value(let value): if let name { [Form.Pair(name, value)] } else { [] }
+        case .values(let values): if let name { values.map { Form.Pair(name, $0) } } else { [] }
 
         case .members(let members):
             members.flatMap { member in member.node.pairs(named: name.map { "\($0)[\(member.key)]" } ?? member.key) }
