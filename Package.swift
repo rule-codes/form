@@ -156,7 +156,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form Tagged"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
             ]
         ),
         .testTarget(
@@ -166,7 +166,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form ISO 4217"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "ISO 4217", package: "iso-4217"),
+                .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
             ]
         ),
         .testTarget(
@@ -176,7 +176,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form ISO 3166"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
         .testTarget(
@@ -186,7 +186,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form ISO 639"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "ISO 639", package: "iso-639"),
+                .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
             ]
         ),
         .testTarget(
@@ -196,7 +196,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form IETF RFC 3986"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
             ]
         ),
         .testTarget(
@@ -206,7 +206,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form IETF RFC 4122"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122", condition: .when(traits: ["IETF_RFC_4122"])),
             ]
         ),
         .testTarget(
@@ -215,7 +215,7 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder"),
                 .target(name: "Form Domain"),
-                .product(name: "Domain", package: "domain"),
+                .product(name: "Domain", package: "domain", condition: .when(traits: ["Domain"])),
             ]
         ),
     ],
