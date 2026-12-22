@@ -22,7 +22,8 @@ extension Form.Coding {
 
     @inlinable
     public func parse(_ text: Swift.String) throws(Form.Error) -> Output {
-        try parse(WHATWG.Form_URL_Encoded.parse(text).map { Form.Pair($0.0, $0.1) })
+        var node = try Form.Node(encoded: text)
+        return try parse(&node)
     }
 
     @inlinable

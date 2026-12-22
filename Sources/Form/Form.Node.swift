@@ -1,3 +1,5 @@
+internal import WHATWG_URL_Form_Encoding
+
 extension Form {
 
     @frozen public enum Node: Hashable {
@@ -13,7 +15,16 @@ extension Form.Node {
     public init(_ pairs: [Form.Pair]) throws(Form.Error) {
         var node = Self.empty
         for pair in pairs {
-            node = try node.inserting(pair.value, at: ArraySlice(Self.path(pair.name)), name: pair.name)
+            node = try node.inserting(pair.value, named: pair.name)
+        }
+        self = node
+    }
+
+    @usableFromInline
+    init(encoded text: Swift.String) throws(Form.Error) {
+        var node = Self.empty
+        for (name, value) in WHATWG.Form_URL_Encoded.Pairs(text) {
+            node = try node.inserting(value, named: name)
         }
         self = node
     }
@@ -39,12 +50,17 @@ extension Form.Node {
 
 extension Form.Node {
 
-    static func path(_ name: Swift.String) -> [Swift.String] {
-        guard let open = name.firstIndex(of: "["), open != name.startIndex, name.last == "]" else { return [name] }
+    static func path(_ name: Swift.String) -> [Swift.String]? {
+        guard let open = name.firstIndex(of: "["), open != name.startIndex, name.last == "]" else { return nil }
         let inner = name[name.index(after: open)..<name.index(before: name.endIndex)]
         let segments = inner.split(separator: "][", omittingEmptySubsequences: false)
-        guard segments.allSatisfy({ !$0.contains("[") && !$0.contains("]") }) else { return [name] }
+        guard segments.allSatisfy({ !$0.contains("[") && !$0.contains("]") }) else { return nil }
         return [Swift.String(name[..<open])] + segments.map(Swift.String.init)
+    }
+
+    func inserting(_ value: Swift.String, named name: Swift.String) throws(Form.Error) -> Self {
+        guard let path = Self.path(name) else { return try inserting(value, under: name, then: [], name: name) }
+        return try inserting(value, at: path[...], name: name)
     }
 
     func inserting(_ value: Swift.String, at path: ArraySlice<Swift.String>, name: Swift.String) throws(Form.Error) -> Self {
@@ -56,13 +72,21 @@ extension Form.Node {
             case .members: throw .repeated(name: name)
             }
         }
+        return try inserting(value, under: key, then: path.dropFirst(), name: name)
+    }
+
+    func inserting(
+        _ value: Swift.String,
+        under key: Swift.String,
+        then rest: ArraySlice<Swift.String>,
+        name: Swift.String
+    ) throws(Form.Error) -> Self {
         var members: [Member]
         switch self {
         case .empty: members = []
         case .members(let existing): members = existing
         case .value, .values: throw .repeated(name: name)
         }
-        let rest = path.dropFirst()
         guard !key.isEmpty, let index = members.firstIndex(where: { $0.key == key }) else {
             members.append(Member(key: key, node: try Self.empty.inserting(value, at: rest, name: name)))
             return .members(members)
