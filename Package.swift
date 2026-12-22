@@ -67,19 +67,19 @@ let package = Package(
         .macro(
             name: "Form Macros Implementation",
             dependencies: [
-                .product(name: "Coder Macro Support", package: "coder"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "Coder Macro Support", package: "coder", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
             ]
         ),
         .target(
             name: "Form Macros",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "Form Macros Implementation"),
             ]
         ),
@@ -87,16 +87,16 @@ let package = Package(
             name: "Form Tagged",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Tagged"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
             ]
         ),
         .target(
             name: "Form ISO 4217",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "ISO 4217", package: "iso-4217"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_4217"])),
+                .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
             ]
         ),
         .target(
@@ -111,32 +111,32 @@ let package = Package(
             name: "Form ISO 639",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "ISO 639", package: "iso-639"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_639"])),
+                .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
             ]
         ),
         .target(
             name: "Form IETF RFC 3986",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_3986"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
             ]
         ),
         .target(
             name: "Form IETF RFC 4122",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4122"])),
+                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122", condition: .when(traits: ["IETF_RFC_4122"])),
             ]
         ),
         .target(
             name: "Form Domain",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Domain", package: "domain"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Domain"])),
+                .product(name: "Domain", package: "domain", condition: .when(traits: ["Domain"])),
             ]
         ),
         .testTarget(
