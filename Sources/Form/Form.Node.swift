@@ -92,7 +92,7 @@ extension Form.Node {
         guard path.count <= Self.depth else {
             throw .shape(path: [path[0]], expected: "a name at most \(Self.depth) levels deep")
         }
-        return try inserting(value, at: path[...], name: name)
+        return try inserting(value, at: ArraySlice(path), name: name)
     }
 
     func inserting(_ value: Swift.String, at path: ArraySlice<Swift.String>, name: Swift.String) throws(Form.Error) -> Self {
