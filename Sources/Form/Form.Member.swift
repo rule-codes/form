@@ -50,13 +50,26 @@ extension Form.Member {
 
     @inlinable
     internal func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
-        var child = prefixed ? node.members(prefixed: key) : node[key]
+        var child = prefixed ? node.members(prefixed: key) : lookup(in: node)
         if child == .empty, let absent { return absent }
         do throws(Form.Error) {
             return try value.parse(&child)
         } catch {
-            throw error.within(key)
+            throw located(error)
         }
+    }
+
+    @inlinable
+    internal func lookup(in node: Form.Node) -> Form.Node {
+        guard let path = Form.Node.path(key) else { return node[key] }
+        return path.reduce(node) { $0[$1] }
+    }
+
+    @inlinable
+    internal func located(_ error: Form.Error) -> Form.Error {
+        guard !prefixed else { return error.prefixed(by: key) }
+        guard let path = Form.Node.path(key) else { return error.within(key) }
+        return path.reversed().reduce(error) { $0.within($1) }
     }
 
     @inlinable
@@ -66,16 +79,36 @@ extension Form.Member {
         do throws(Form.Error) {
             try value.serialize(output, into: &child)
         } catch {
-            throw error.within(key)
+            throw located(error)
         }
-        guard child != .empty else { return }
+        guard child != .empty else {
+            guard let absent else { return }
+            var other = Form.Node.empty
+            do throws(Form.Error) {
+                try value.serialize(absent, into: &other)
+            } catch {
+                throw located(error)
+            }
+            guard other == .empty else {
+                throw located(.shape(path: [], expected: "a value that writes a pair, since none reads as the absent value"))
+            }
+            return
+        }
         guard prefixed else {
-            members.append(Form.Node.Member(key: key, node: child))
+            guard let path = Form.Node.path(key) else {
+                try Form.Node.Member(key: key, node: child).append(to: &members, named: key)
+                return
+            }
+            var nested = child
+            for segment in path.dropFirst().reversed() {
+                nested = .members([Form.Node.Member(key: segment, node: nested)])
+            }
+            try Form.Node.Member(key: path[0], node: nested).append(to: &members, named: key)
             return
         }
         guard case .members(let named) = child else { throw .shape(path: [key], expected: "members") }
         for member in named {
-            members.append(Form.Node.Member(key: key + member.key, node: member.node))
+            try Form.Node.Member(key: key + member.key, node: member.node).append(to: &members, named: key + member.key)
         }
     }
 }

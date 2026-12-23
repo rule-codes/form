@@ -46,5 +46,13 @@ extension Form.Optional: Form.Coding {
             return
         }
         try wrapped.serialize(value, into: &buffer)
+        switch buffer {
+        case .empty: throw .shape(path: [], expected: "a present value that writes a pair")
+
+        case .value("") where nulls == .written:
+            throw .invalid(path: [], value: "", expected: "a value that is not empty, which reads as none")
+
+        default: break
+        }
     }
 }

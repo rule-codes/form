@@ -19,44 +19,78 @@
                 context.diagnose(Diagnostic(node: node, message: Message(text: "@Form codes a struct only")))
                 return []
             }
-            let arguments = record.genericParameterClause.map { "<" + $0.parameters.map(\.name.text).joined(separator: ", ") + ">" } ?? ""
-            let bare = record.name.trimmedDescription
-            let name = (["Fields", "Input", "Output", "Buffer", "Failure"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
-            let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
+            let access = Self.access(of: record, context: context)
             let members = Member.all(
                 of: record,
-                qualified: name,
                 keys: Self.keys(in: node, context: context),
                 nulls: Self.nulls(in: node, context: context),
                 arrays: Self.arrays(in: node, context: context),
                 omitted: Self.omitted(in: node, context: context)
             )
-            let list = members.map(\.expression).joined(separator: ",\n")
+            Self.diagnose(record, members: members, context: context)
+            var types: [String] = []
+            let list = members.enumerated().map { $1.expression(absent: $0, aliases: &types) }.joined(separator: ",\n")
             let labels = record.labels(for: members.map(\.name))
-            let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
+            let values = members.indices.map { "\(labels[$0].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
             let outputs = members.map { "output.\($0.name)" }
             let tuple = outputs.count == 1 ? outputs[0] : "(\(outputs.joined(separator: ", ")))"
-            return [
+            var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
+            declarations += types.enumerated().map { "private typealias __Form\(raw: $0) = \(raw: $1)" }
+            declarations += members.enumerated().compactMap { index, member in
+                member.absent.map { "private static var __FormAbsent\(raw: index): \(member.type) { \(raw: $0) }" }
+            }
+            declarations += [
                 """
                 \(raw: access)struct Fields: Form.Coding {
-                    \(raw: access)let record = Form.Record(
+                    private let record = Form.Record(
                         \(raw: list)
                     )
 
                     \(raw: access)init() {}
 
-                    \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> \(raw: name) {
+                    \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> __FormSelf {
                         \(raw: members.isEmpty ? "_" : "let output") = try record.parse(&input)
-                        return \(raw: name)(\(raw: values.joined(separator: ", ")))
+                        return __FormSelf(\(raw: values.joined(separator: ", ")))
                     }
 
-                    \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout Form.Node) throws(Form.Error) {
+                    \(raw: access)func serialize(_ output: borrowing __FormSelf, into buffer: inout Form.Node) throws(Form.Error) {
                         try record.serialize(\(raw: tuple), into: &buffer)
                     }
                 }
                 """,
                 "\(raw: access)static var fields: Self.Fields { Self.Fields() }",
             ]
+            return declarations
+        }
+    }
+
+    extension Macro {
+        static func access(of record: StructDeclSyntax, context: some MacroExpansionContext) -> String {
+            let levels = ["open", "public", "package", "internal", "fileprivate", "private"]
+            var modifiers = record.modifiers
+            if !modifiers.contains(where: { levels.contains($0.name.text) }),
+                let owner = context.lexicalContext.first?.as(ExtensionDeclSyntax.self)
+            {
+                modifiers = owner.modifiers
+            }
+            return modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
+        }
+
+        static func diagnose(_ record: StructDeclSyntax, members: [Member], context: some MacroExpansionContext) {
+            for name in record.unannotated {
+                context.diagnose(Diagnostic(node: name, message: Message(text: "@Form codes `\(name.text)` only with its type written")))
+            }
+            for name in record.conditional {
+                context.diagnose(Diagnostic(node: name, message: Message(text: "@Form does not code `\(name.text)` inside #if")))
+            }
+            var named: [String: String] = [:]
+            for member in members {
+                if let first = named[member.key] {
+                    let text = "@Form writes the key \(member.key) for both `\(first)` and `\(member.name)`"
+                    context.diagnose(Diagnostic(node: record.name, message: Message(text: text)))
+                }
+                named[member.key] = member.name
+            }
         }
     }
 

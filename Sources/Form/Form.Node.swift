@@ -41,8 +41,9 @@ extension Form.Node {
     public func members(prefixed prefix: Swift.String) -> Self {
         guard case .members(let members) = self else { return .empty }
         let named = members.compactMap { member -> Member? in
-            guard member.key.count > prefix.count, member.key.hasPrefix(prefix) else { return nil }
-            return Member(key: Swift.String(member.key.dropFirst(prefix.count)), node: member.node)
+            guard member.key.utf8.count > prefix.utf8.count, member.key.utf8.starts(with: prefix.utf8) else { return nil }
+            let rest = member.key.utf8.dropFirst(prefix.utf8.count)
+            return Member(key: Swift.String(decoding: rest, as: UTF8.self), node: member.node)
         }
         return named.isEmpty ? .empty : .members(named)
     }
@@ -50,16 +51,47 @@ extension Form.Node {
 
 extension Form.Node {
 
+    @usableFromInline
+    static var depth: Swift.Int { 32 }
+
+    @usableFromInline
+    func nests(maximum levels: Swift.Int) -> Swift.Bool {
+        guard case .members(let members) = self else { return true }
+        return levels > 0 && members.allSatisfy { $0.node.nests(maximum: levels - 1) }
+    }
+
+    @usableFromInline
     static func path(_ name: Swift.String) -> [Swift.String]? {
-        guard let open = name.firstIndex(of: "["), open != name.startIndex, name.last == "]" else { return nil }
-        let inner = name[name.index(after: open)..<name.index(before: name.endIndex)]
-        let segments = inner.split(separator: "][", omittingEmptySubsequences: false)
-        guard segments.allSatisfy({ !$0.contains("[") && !$0.contains("]") }) else { return nil }
-        return [Swift.String(name[..<open])] + segments.map(Swift.String.init)
+        let bytes = name.utf8
+        guard let open = bytes.firstIndex(of: UInt8(ascii: "[")), open != bytes.startIndex, bytes.last == UInt8(ascii: "]")
+        else { return nil }
+        var path = [Swift.String(decoding: bytes[..<open], as: UTF8.self)]
+        var start = bytes.index(after: open)
+        let end = bytes.index(before: bytes.endIndex)
+        var index = start
+        while index < end {
+            switch bytes[index] {
+            case UInt8(ascii: "["): return nil
+
+            case UInt8(ascii: "]"):
+                let next = bytes.index(after: index)
+                guard next < end, bytes[next] == UInt8(ascii: "[") else { return nil }
+                path.append(Swift.String(decoding: bytes[start..<index], as: UTF8.self))
+                start = bytes.index(after: next)
+                index = start
+
+            default: index = bytes.index(after: index)
+            }
+        }
+        path.append(Swift.String(decoding: bytes[start..<end], as: UTF8.self))
+        return path
     }
 
     func inserting(_ value: Swift.String, named name: Swift.String) throws(Form.Error) -> Self {
         guard let path = Self.path(name) else { return try inserting(value, under: name, then: [], name: name) }
+        guard path.count <= Self.depth else {
+            throw .shape(path: [path[0]], expected: "a name at most \(Self.depth) levels deep")
+        }
         return try inserting(value, at: path[...], name: name)
     }
 

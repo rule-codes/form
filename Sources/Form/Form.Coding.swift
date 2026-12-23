@@ -30,7 +30,15 @@ extension Form.Coding {
     public func pairs(_ output: Output) throws(Form.Error) -> [Form.Pair] {
         var node = Form.Node.empty
         try serialize(output, into: &node)
-        return node.pairs
+        switch node {
+        case .value, .values: throw .shape(path: [], expected: "members, since a value alone has no name")
+
+        case .empty, .members:
+            guard node.nests(maximum: Form.Node.depth) else {
+                throw .shape(path: [], expected: "names at most \(Form.Node.depth) levels deep")
+            }
+            return node.pairs
+        }
     }
 
     @inlinable

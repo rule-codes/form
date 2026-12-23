@@ -44,11 +44,14 @@ extension Form.Array: Form.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing [Element.Output], into buffer: inout Form.Node) throws(Form.Error) {
+        let output = copy output
         var members: [Form.Node.Member] = []
-        for (index, value) in (copy output).enumerated() {
+        members.reserveCapacity(output.count)
+        for (index, value) in output.enumerated() {
             var node = Form.Node.empty
             do throws(Form.Error) {
                 try element.serialize(value, into: &node)
+                if node == .empty { throw .shape(path: [], expected: "an element that writes a pair") }
             } catch {
                 throw error.within("\(index)")
             }
