@@ -29,6 +29,19 @@ extension Form.Node {
         self = node
     }
 
+    @inlinable
+    public init(record members: [Member]) {
+        self = members.isEmpty ? .empty : .members(members)
+    }
+
+    @inlinable
+    public func record() throws(Form.Error) -> Self {
+        switch self {
+        case .value, .values: throw .shape(path: [], expected: "members")
+        case .empty, .members: return self
+        }
+    }
+
     public var pairs: [Form.Pair] {
         pairs(named: nil)
     }

@@ -29,13 +29,14 @@
             )
             Self.diagnose(record, members: members, context: context)
             var types: [String] = []
-            let list = members.enumerated().map { $1.expression(absent: $0, aliases: &types) }.joined(separator: ",\n        ")
+            let expressions = members.enumerated().map { $1.expression(absent: $0, aliases: &types) }
             let labels = record.labels(for: members.map(\.name))
-            let parts = members.count == 1 ? ["output"] : members.indices.map { "output\($0)" }
-            let pattern = members.isEmpty ? "_" : members.count == 1 ? "let output" : "let (\(parts.joined(separator: ", ")))"
-            let values = members.indices.map { "\(labels[$0].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? "")\(parts[$0])" }
-            let outputs = members.map { "output.\($0.name)" }
-            let tuple = outputs.count == 1 ? outputs[0] : "(\(outputs.joined(separator: ", ")))"
+            let properties = expressions.enumerated().map { "private var member\($0): Form.Member<\($1.type)> { \($1.value) }" }.joined(separator: "\n    ")
+            let values = members.indices.map { index in
+                let label = labels[index].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? ""
+                return "\(label)try member\(index).read(from: node)"
+            }
+            let writes = members.enumerated().map { "try member\($0).write(output.\($1.name), into: &members)" }.joined(separator: "\n        ")
             var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
             declarations += types.enumerated().map { "private typealias __Form\(raw: $0) = \(raw: $1)" }
             declarations += members.enumerated().compactMap { index, member in
@@ -44,19 +45,19 @@
             declarations += [
                 """
                 \(raw: access)struct Fields: Form.Coding {
-                    private let record = Form.Record(
-                        \(raw: list)
-                    )
+                    \(raw: properties)
 
                     \(raw: access)init() {}
 
                     \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> __FormSelf {
-                        \(raw: pattern) = try record.parse(&input)
+                        let \(raw: members.isEmpty ? "_" : "node") = try input.record()
                         return __FormSelf(\(raw: values.joined(separator: ", ")))
                     }
 
                     \(raw: access)func serialize(_ output: borrowing __FormSelf, into buffer: inout Form.Node) throws(Form.Error) {
-                        try record.serialize(\(raw: tuple), into: &buffer)
+                        \(raw: members.isEmpty ? "let" : "var") members: [Form.Node.Member] = []
+                        \(raw: writes)
+                        buffer = Form.Node(record: members)
                     }
                 }
                 """,

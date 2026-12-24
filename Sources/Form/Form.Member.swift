@@ -49,7 +49,7 @@ extension Form.Member: Sendable where Value: Sendable, Value.Output: Sendable {}
 extension Form.Member {
 
     @inlinable
-    internal func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
+    public func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
         var child = prefixed ? node.members(prefixed: key) : lookup(in: node)
         if child == .empty, let absent { return absent }
         do throws(Form.Error) {
@@ -73,7 +73,7 @@ extension Form.Member {
     }
 
     @inlinable
-    internal func write(_ output: borrowing Value.Output, into members: inout [Form.Node.Member]) throws(Form.Error) {
+    public func write(_ output: borrowing Value.Output, into members: inout [Form.Node.Member]) throws(Form.Error) {
         if let omits, omits(copy output) { return }
         var child = Form.Node.empty
         do throws(Form.Error) {

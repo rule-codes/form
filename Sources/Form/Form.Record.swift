@@ -22,11 +22,7 @@ extension Form.Record: Form.Coding {
 
     @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Output {
-        switch input {
-        case .value, .values: throw .shape(path: [], expected: "members")
-        case .empty, .members: break
-        }
-        let node = input
+        let node = try input.record()
         return (repeat try (each members).read(from: node))
     }
 
@@ -34,7 +30,7 @@ extension Form.Record: Form.Coding {
     public func serialize(_ output: borrowing Output, into buffer: inout Form.Node) throws(Form.Error) {
         var written: [Form.Node.Member] = []
         repeat try (each members).write(each output, into: &written)
-        buffer = written.isEmpty ? .empty : .members(written)
+        buffer = Form.Node(record: written)
     }
 }
 

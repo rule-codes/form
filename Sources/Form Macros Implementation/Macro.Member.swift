@@ -22,26 +22,30 @@
             }
         }
 
-        func coder(for type: TypeSyntax, aliases: inout [String]) -> String {
+        func coder(for type: TypeSyntax, aliases: inout [String]) -> (type: String, value: String) {
             if let wrapped = type.wrapped {
                 let inner = coder(for: wrapped, aliases: &aliases)
-                return nulls == .written ? "Form.Optional(\(inner), nulls: .written)" : "Form.Optional(\(inner))"
+                let nulls = nulls == .written ? ", nulls: .written" : ""
+                return ("Form.Optional<\(inner.type)>", "Form.Optional(\(inner.value)\(nulls))")
             }
             if let element = type.element {
                 let inner = coder(for: element, aliases: &aliases)
-                return arrays == .repeated ? "Form.Repeated(\(inner))" : "Form.Array(\(inner))"
+                let array = arrays == .repeated ? "Form.Repeated" : "Form.Array"
+                return ("\(array)<\(inner.type)>", "\(array)(\(inner.value))")
             }
             if let pair = type.pair, ["String", "Swift.String"].contains(pair.key.trimmedDescription) {
-                return "Form.Dictionary(\(coder(for: pair.value, aliases: &aliases)))"
+                let inner = coder(for: pair.value, aliases: &aliases)
+                return ("Form.Dictionary<\(inner.type)>", "Form.Dictionary(\(inner.value))")
             }
             let alias = "__Form\(aliases.count)"
             aliases.append(type.trimmedDescription)
-            return "\(alias).fields"
+            return ("\(alias).Fields", "\(alias).fields")
         }
 
-        func expression(absent index: Int, aliases: inout [String]) -> String {
-            let value = absent.map { _ in ", absent: __FormSelf.__FormAbsent\(index)\(omitted ? ", omitted: .omitted" : "")" } ?? ""
-            return "Form.Member(\(key), \(coder(for: type, aliases: &aliases))\(value))"
+        func expression(absent index: Int, aliases: inout [String]) -> (type: String, value: String) {
+            let absent = absent.map { _ in ", absent: __FormSelf.__FormAbsent\(index)\(omitted ? ", omitted: .omitted" : "")" } ?? ""
+            let coder = coder(for: type, aliases: &aliases)
+            return (coder.type, "Form.Member(\(key), \(coder.value)\(absent))")
         }
     }
 #endif
