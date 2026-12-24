@@ -18,6 +18,14 @@ struct `Form Round Trip Tests` {
     }
 
     @Test
+    func `an array and a dictionary of coded values are coded by their own type`() throws {
+        let record = Form.Record(Form.Member("x", [String: [Int]].fields))
+
+        #expect(try record.pairs((["k": [1, 2]])) == [Form.Pair("x[k][0]", "1"), Form.Pair("x[k][1]", "2")])
+        #expect(try record.parse("x[k][0]=1&x[k][1]=2") == ["k": [1, 2]])
+    }
+
+    @Test
     func `a present value that writes no pair is refused`() {
         #expect(throws: Form.Error.self) { try Form.Record(Form.Member("x", Form.Array(Form.Array(Form.Scalar<Int>())))).pairs(([[1], [], [2]])) }
         #expect(throws: Form.Error.self) { try Form.Record(Form.Member("x", Form.Dictionary(Form.Array(Form.Scalar<Int>())))).pairs((["k": []])) }
