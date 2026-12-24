@@ -29,9 +29,11 @@
             )
             Self.diagnose(record, members: members, context: context)
             var types: [String] = []
-            let list = members.enumerated().map { $1.expression(absent: $0, aliases: &types) }.joined(separator: ",\n")
+            let list = members.enumerated().map { $1.expression(absent: $0, aliases: &types) }.joined(separator: ",\n        ")
             let labels = record.labels(for: members.map(\.name))
-            let values = members.indices.map { "\(labels[$0].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
+            let parts = members.count == 1 ? ["output"] : members.indices.map { "output\($0)" }
+            let pattern = members.isEmpty ? "_" : members.count == 1 ? "let output" : "let (\(parts.joined(separator: ", ")))"
+            let values = members.indices.map { "\(labels[$0].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? "")\(parts[$0])" }
             let outputs = members.map { "output.\($0.name)" }
             let tuple = outputs.count == 1 ? outputs[0] : "(\(outputs.joined(separator: ", ")))"
             var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
@@ -49,7 +51,7 @@
                     \(raw: access)init() {}
 
                     \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> __FormSelf {
-                        \(raw: members.isEmpty ? "_" : "let output") = try record.parse(&input)
+                        \(raw: pattern) = try record.parse(&input)
                         return __FormSelf(\(raw: values.joined(separator: ", ")))
                     }
 
@@ -151,5 +153,9 @@
             guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
             return [try ExtensionDeclSyntax("extension \(type.trimmed): Form.Coded {}")]
         }
+    }
+
+    extension Macro {
+        public static var formatMode: FormatMode { .disabled }
     }
 #endif
