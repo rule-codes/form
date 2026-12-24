@@ -36,5 +36,40 @@
                 Benchmark.consume(Self.failure.within("c"))
             }
         }
+
+        @Test
+        func `Form.Array.serialize(_:into:) by hand`() {
+            let coding = Form.Array(Form.Scalar<Int>())
+            let output = [1, 2, 3]
+            // CEILING: The node holds the array of its members: one allocation.
+            Self.record("Form.Array.serialize(_:into:)", expected: 1) {
+                var node = Form.Node.empty
+                do { try coding.serialize(output, into: &node) } catch {}
+                Benchmark.consume(node)
+            }
+        }
+
+        @Test
+        func `Form.Repeated.serialize(_:into:) by hand`() {
+            let coding = Form.Repeated(Form.Scalar<Int>())
+            let output = [1, 2, 3]
+            // CEILING: The node holds the array of its texts: one allocation.
+            Self.record("Form.Repeated.serialize(_:into:)", expected: 1) {
+                var node = Form.Node.empty
+                do { try coding.serialize(output, into: &node) } catch {}
+                Benchmark.consume(node)
+            }
+        }
+
+        @Test
+        func `Form.Dictionary.serialize(_:into:) by hand`() {
+            let output = ["b": 2, "a": 1]
+            // CEILING: The node holds the array of its members: one allocation.
+            Self.record("Form.Dictionary.serialize(_:into:)", expected: 1) {
+                var node = Form.Node.empty
+                do { try Self.coding.serialize(output, into: &node) } catch {}
+                Benchmark.consume(node)
+            }
+        }
     }
 #endif

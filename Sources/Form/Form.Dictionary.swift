@@ -45,11 +45,19 @@ extension Form.Dictionary: Form.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing [Swift.String: Value.Output], into buffer: inout Form.Node) throws(Form.Error) {
+        let output = copy output
         var members: [Form.Node.Member] = []
-        for (key, entry) in (copy output).sorted(by: { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }) {
+        members.reserveCapacity(output.count)
+        for key in output.keys {
+            members.append(Form.Node.Member(key: key, node: .empty))
+        }
+        members.sort { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+        for index in members.indices {
+            let key = members[index].key
             guard !key.isEmpty, !key.utf8.contains(UInt8(ascii: "[")), !key.utf8.contains(UInt8(ascii: "]")) else {
                 throw .invalid(path: [], value: key, expected: "a key that is not empty and holds no bracket")
             }
+            guard let entry = output[key] else { continue }
             var node = Form.Node.empty
             do throws(Form.Error) {
                 try value.serialize(entry, into: &node)
@@ -57,7 +65,7 @@ extension Form.Dictionary: Form.Coding {
             } catch {
                 throw error.within(key)
             }
-            members.append(Form.Node.Member(key: key, node: node))
+            members[index] = Form.Node.Member(key: key, node: node)
         }
         buffer = members.isEmpty ? .empty : .members(members)
     }
