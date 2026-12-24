@@ -128,8 +128,8 @@ let package = Package(
             name: "Form IETF RFC 4122",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_9562", "IETF_RFC_4122"])),
-                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562", "IETF_RFC_4122"])),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
             ]
         ),
         .target(
@@ -207,7 +207,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form IETF RFC 4122"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562", "IETF_RFC_4122"])),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
             ]
         ),
         .testTarget(
