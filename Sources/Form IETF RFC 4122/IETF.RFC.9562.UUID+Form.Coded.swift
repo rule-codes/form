@@ -1,4 +1,4 @@
-#if IETF_RFC_4122
+#if IETF_RFC_9562
     public import Coder
     public import Form
     public import IETF_RFC_9562
