@@ -46,11 +46,11 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/whatwg-url", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
@@ -104,7 +104,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Form", condition: .when(traits: ["ISO_3166"])),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_3166"])),
-                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
+                .product(name: "ISO 3166-2", package: "iso-3166-2", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
         .target(
@@ -128,7 +128,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4122"])),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122", condition: .when(traits: ["IETF_RFC_4122"])),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_4122"])),
             ]
         ),
         .target(
@@ -176,7 +176,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form ISO 3166"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
+                .product(name: "ISO 3166-2", package: "iso-3166-2", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
         .testTarget(
@@ -206,7 +206,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form IETF RFC 4122"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122", condition: .when(traits: ["IETF_RFC_4122"])),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_4122"])),
             ]
         ),
         .testTarget(
