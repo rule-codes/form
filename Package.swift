@@ -21,10 +21,12 @@ let package = Package(
         .library(name: "Form ISO 639", targets: ["Form ISO 639"]),
         .library(name: "Form IETF RFC 3986", targets: ["Form IETF RFC 3986"]),
         .library(name: "Form IETF RFC 4122", targets: ["Form IETF RFC 4122"]),
+        .library(name: "Form IETF RFC 4648", targets: ["Form IETF RFC 4648"]),
         .library(name: "Form Domain", targets: ["Form Domain"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3986"),
+        .trait(name: "IETF_RFC_4648", description: "Form IETF RFC 4648, which codes Base64 bytes as their text"),
         .trait(name: "IETF_RFC_9562"),
         .trait(name: "Domain"),
         .trait(name: "ISO_3166"),
@@ -50,6 +52,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros"]),
@@ -121,6 +124,14 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_3986"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
+            ]
+        ),
+        .target(
+            name: "Form IETF RFC 4648",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4648"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["IETF_RFC_4648"])),
             ]
         ),
         .target(
@@ -197,6 +208,16 @@ let package = Package(
                 .target(name: "Form IETF RFC 3986"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
+            ]
+        ),
+        .testTarget(
+            name: "Form IETF RFC 4648 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form IETF RFC 4648"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["IETF_RFC_4648"])),
             ]
         ),
         .testTarget(
