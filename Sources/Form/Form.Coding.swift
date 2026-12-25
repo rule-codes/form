@@ -21,8 +21,8 @@ extension Form.Coding {
     }
 
     @inlinable
-    public func parse(_ text: Swift.String) throws(Form.Error) -> Output {
-        var node = try Form.Node(encoded: text)
+    public func parse(_ text: Swift.String, in notation: Form.Notation = .bracketed) throws(Form.Error) -> Output {
+        var node = try Form.Node(encoded: text, in: notation)
         return try parse(&node)
     }
 
@@ -32,8 +32,8 @@ extension Form.Coding {
     }
 
     @inlinable
-    public func text(_ output: Output) throws(Form.Error) -> Swift.String {
-        WHATWG.Form_URL_Encoded.serialize(try node(writing: output).pairs { ($0, $1) })
+    public func text(_ output: Output, in notation: Form.Notation = .bracketed) throws(Form.Error) -> Swift.String {
+        WHATWG.Form_URL_Encoded.serialize(try node(writing: output).pairs(in: notation) { ($0, $1) })
     }
 
     @inlinable

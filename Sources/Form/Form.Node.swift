@@ -12,19 +12,18 @@ extension Form {
 
 extension Form.Node {
 
-    public init(_ pairs: [Form.Pair]) throws(Form.Error) {
+    public init(_ pairs: [Form.Pair], in notation: Form.Notation = .bracketed) throws(Form.Error) {
         var node = Self.empty
         for pair in pairs {
-            node = try node.inserting(pair.value, named: pair.name)
+            node = try node.inserting(pair.value, named: pair.name, in: notation)
         }
         self = node
     }
 
-    @usableFromInline
-    init(encoded text: Swift.String) throws(Form.Error) {
+    public init(encoded text: Swift.String, in notation: Form.Notation = .bracketed) throws(Form.Error) {
         var node = Self.empty
         for (name, value) in WHATWG.Form_URL_Encoded.Pairs(text) {
-            node = try node.inserting(value, named: name)
+            node = try node.inserting(value, named: name, in: notation)
         }
         self = node
     }
@@ -42,8 +41,10 @@ extension Form.Node {
         }
     }
 
-    public var pairs: [Form.Pair] {
-        pairs { Form.Pair($0, $1) }
+    public var pairs: [Form.Pair] { pairs(in: .bracketed) }
+
+    public func pairs(in notation: Form.Notation) -> [Form.Pair] {
+        pairs(in: notation) { Form.Pair($0, $1) }
     }
 
     public subscript(key: Swift.String) -> Self {
@@ -74,6 +75,13 @@ extension Form.Node {
     }
 
     @usableFromInline
+    static func path(_ name: Swift.String, in notation: Form.Notation) -> [Swift.String]? {
+        guard notation == .dotted else { return path(name) }
+        let parts = name.split(separator: ".", omittingEmptySubsequences: false).map(Swift.String.init)
+        return parts.contains("") ? nil : parts
+    }
+
+    @usableFromInline
     static func path(_ name: Swift.String) -> [Swift.String]? {
         let bytes = name.utf8
         guard let open = bytes.firstIndex(of: UInt8(ascii: "[")), open != bytes.startIndex, bytes.last == UInt8(ascii: "]")
@@ -100,8 +108,8 @@ extension Form.Node {
         return path
     }
 
-    func inserting(_ value: Swift.String, named name: Swift.String) throws(Form.Error) -> Self {
-        guard let path = Self.path(name) else { return try inserting(value, under: name, then: [], name: name) }
+    func inserting(_ value: Swift.String, named name: Swift.String, in notation: Form.Notation) throws(Form.Error) -> Self {
+        guard let path = Self.path(name, in: notation) else { return try inserting(value, under: name, then: [], name: name) }
         guard path.count <= Self.depth else {
             throw .shape(path: [path[0]], expected: "a name at most \(Self.depth) levels deep")
         }
@@ -141,11 +149,11 @@ extension Form.Node {
     }
 
     @usableFromInline
-    func pairs<Pair>(_ make: (Swift.String, Swift.String) -> Pair) -> [Pair] {
+    func pairs<Pair>(in notation: Form.Notation, _ make: (Swift.String, Swift.String) -> Pair) -> [Pair] {
         guard case .members = self else { return [] }
         var pairs: [Pair] = []
         pairs.reserveCapacity(leaves)
-        append(to: &pairs, named: nil, make)
+        append(to: &pairs, named: nil, in: notation, make)
         return pairs
     }
 
@@ -161,6 +169,7 @@ extension Form.Node {
     private func append<Pair>(
         to pairs: inout [Pair],
         named name: Swift.String?,
+        in notation: Form.Notation,
         _ make: (Swift.String, Swift.String) -> Pair
     ) {
         switch self {
@@ -170,7 +179,8 @@ extension Form.Node {
 
         case .members(let members):
             for member in members {
-                member.node.append(to: &pairs, named: name.map { "\($0)[\(member.key)]" } ?? member.key, make)
+                let nested = name.map { notation == .dotted ? "\($0).\(member.key)" : "\($0)[\(member.key)]" }
+                member.node.append(to: &pairs, named: nested ?? member.key, in: notation, make)
             }
         }
     }
