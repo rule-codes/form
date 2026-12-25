@@ -9,4 +9,11 @@
             module: "Form_Macros_Implementation",
             type: "Macro"
         )
+
+    @attached(peer)
+    public macro Prefixed(_ prefix: String) =
+        #externalMacro(
+            module: "Form_Macros_Implementation",
+            type: "Prefixed"
+        )
 #endif

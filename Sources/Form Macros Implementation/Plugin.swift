@@ -5,7 +5,8 @@
     @main
     struct Plugin: CompilerPlugin {
         let providingMacros: [any SwiftSyntaxMacros.Macro.Type] = [
-            Macro.self
+            Macro.self,
+            Prefixed.self,
         ]
     }
 #else

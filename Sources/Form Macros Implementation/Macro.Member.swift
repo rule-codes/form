@@ -11,14 +11,25 @@
             let nulls: Nulls
             let arrays: Arrays
             let omitted: Bool
+            let isPrefixed: Bool
         }
     }
 
     extension Macro.Member {
         static func all(of record: StructDeclSyntax, keys: Keys, nulls: Nulls, arrays: Arrays, omitted: Bool) -> [Self] {
             record.stored.map { name, type, attributes in
-                let key = attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
-                return Self(name: name, key: key, type: type, absent: attributes.argument(of: "Absent"), nulls: nulls, arrays: arrays, omitted: omitted)
+                let prefix = attributes.argument(of: "Prefixed")
+                let key = prefix ?? attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
+                return Self(
+                    name: name,
+                    key: key,
+                    type: type,
+                    absent: attributes.argument(of: "Absent") ?? (prefix == nil ? nil : "[:]"),
+                    nulls: nulls,
+                    arrays: arrays,
+                    omitted: omitted,
+                    isPrefixed: prefix != nil
+                )
             }
         }
 
@@ -45,6 +56,9 @@
         func expression(absent index: Int, aliases: inout [String]) -> (type: String, value: String) {
             let absent = absent.map { _ in ", absent: __FormSelf.__FormAbsent\(index)\(omitted ? ", omitted: .omitted" : "")" } ?? ""
             let coder = coder(for: type, aliases: &aliases)
+            guard !isPrefixed else {
+                return (coder.type, "Form.Member(prefixed: \(key), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
+            }
             return (coder.type, "Form.Member(\(key), \(coder.value)\(absent))")
         }
     }

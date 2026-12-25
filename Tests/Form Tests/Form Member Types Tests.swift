@@ -19,8 +19,24 @@
             var later: Failure?
         }
 
+        @Form
+        struct Message: Equatable, Sendable {
+            var subject: String
+            @Prefixed("h:")
+            var headers: [String: String]
+        }
+
         @Suite
         struct Test {
+            @Test
+            func `a prefixed dictionary writes one field for each entry under the prefix and reads back`() throws {
+                let message = Message(subject: "Hi", headers: ["Reply-To": "a", "X-Note": "b"])
+                let pairs = try Message.fields.pairs(message)
+                #expect(pairs.map(\.name).sorted() == ["h:Reply-To", "h:X-Note", "subject"])
+                #expect(try Message.fields.parse(pairs) == message)
+                #expect(try Message.fields.pairs(Message(subject: "Hi", headers: [:])).map(\.name) == ["subject"])
+            }
+
             @Test
             func `a member type named Failure is coded and parsed back`() throws {
                 let order = Order(failure: .declined, earlier: [.expired, .declined], later: .expired)
