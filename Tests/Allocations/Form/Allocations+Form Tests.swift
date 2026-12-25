@@ -88,5 +88,39 @@
                 Benchmark.consume(node)
             }
         }
+
+        @Test
+        func `Form.Member.read(from:) of a missing member by hand`() {
+            let member = Form.Member("a", Form.Scalar<Int>())
+            // CEILING: The error names the missing member in the array of its path: one allocation.
+            Self.record("Form.Member.read(from:)", expected: 1) {
+                do throws(Form.Error) { Benchmark.consume(try member.read(from: .empty)) } catch { Benchmark.consume(error) }
+            }
+        }
+
+        @Test
+        func `Form.Record.init(_:) by hand`() {
+            let code = Form.Member("code", Form.Scalar<Swift.String>())
+            let count = Form.Member("count", Form.Scalar<Int>())
+            Self.record("Form.Record.init(_:)", expected: 0) {
+                Benchmark.consume(Form.Record(code, count))
+            }
+        }
+
+        @Test
+        func `Form.Record.parse(_:) by hand`() {
+            let coding = Form.Record(
+                Form.Member("code", Form.Scalar<Swift.String>()),
+                Form.Member("count", Form.Scalar<Int>())
+            )
+            let node = Form.Node.members([
+                Form.Node.Member(key: "code", node: .value("a")),
+                Form.Node.Member(key: "count", node: .value("1")),
+            ])
+            Self.record("Form.Record.parse(_:)", expected: 0) {
+                var input = node
+                do { Benchmark.consume(try coding.parse(&input)) } catch {}
+            }
+        }
     }
 #endif
