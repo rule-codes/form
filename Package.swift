@@ -26,7 +26,6 @@ let package = Package(
     traits: [
         .trait(name: "IETF_RFC_3986"),
         .trait(name: "IETF_RFC_9562"),
-        .trait(name: "IETF_RFC_4122", description: "The former name of IETF_RFC_9562", enabledTraits: ["IETF_RFC_9562"]),
         .trait(name: "Domain"),
         .trait(name: "ISO_3166"),
         .trait(name: "ISO_4217"),
@@ -128,8 +127,8 @@ let package = Package(
             name: "Form IETF RFC 4122",
             dependencies: [
                 .target(name: "Form"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_9562"])),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562"])),
             ]
         ),
         .target(

@@ -35,7 +35,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `IETF_RFC_3986`
 - `IETF_RFC_9562`
-- `IETF_RFC_4122`
 - `Domain`
 - `ISO_3166`
 - `ISO_4217`
