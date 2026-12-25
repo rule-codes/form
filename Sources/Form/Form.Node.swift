@@ -43,7 +43,7 @@ extension Form.Node {
     }
 
     public var pairs: [Form.Pair] {
-        pairs(named: nil)
+        pairs { Form.Pair($0, $1) }
     }
 
     public subscript(key: Swift.String) -> Self {
@@ -140,14 +140,38 @@ extension Form.Node {
         return .members(members)
     }
 
-    func pairs(named name: Swift.String?) -> [Form.Pair] {
+    @usableFromInline
+    func pairs<Pair>(_ make: (Swift.String, Swift.String) -> Pair) -> [Pair] {
+        guard case .members = self else { return [] }
+        var pairs: [Pair] = []
+        pairs.reserveCapacity(leaves)
+        append(to: &pairs, named: nil, make)
+        return pairs
+    }
+
+    private var leaves: Swift.Int {
         switch self {
-        case .empty: []
-        case .value(let value): if let name { [Form.Pair(name, value)] } else { [] }
-        case .values(let values): if let name { values.map { Form.Pair(name, $0) } } else { [] }
+        case .empty: 0
+        case .value: 1
+        case .values(let values): values.count
+        case .members(let members): members.reduce(0) { $0 + $1.node.leaves }
+        }
+    }
+
+    private func append<Pair>(
+        to pairs: inout [Pair],
+        named name: Swift.String?,
+        _ make: (Swift.String, Swift.String) -> Pair
+    ) {
+        switch self {
+        case .empty: break
+        case .value(let value): if let name { pairs.append(make(name, value)) }
+        case .values(let values): if let name { for value in values { pairs.append(make(name, value)) } }
 
         case .members(let members):
-            members.flatMap { member in member.node.pairs(named: name.map { "\($0)[\(member.key)]" } ?? member.key) }
+            for member in members {
+                member.node.append(to: &pairs, named: name.map { "\($0)[\(member.key)]" } ?? member.key, make)
+            }
         }
     }
 }

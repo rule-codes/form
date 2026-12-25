@@ -31,6 +31,23 @@
         }
 
         @Test
+        func `Form.Coding.text(_:) of a record by hand`() {
+            let coding = Form.Record(
+                Form.Member("response_type", Form.Scalar<Swift.String>()),
+                Form.Member("client_id", Form.Scalar<Swift.String>()),
+                Form.Member("redirect_uri", Form.Scalar<Swift.String>()),
+                Form.Member("state", Form.Scalar<Swift.String>()),
+                Form.Member("scope", Form.Scalar<Swift.String>())
+            )
+            let output = ("code", "a", "https://example.com/a", "a", "a")
+            // CEILING: The record holds one array of its members, the encoder takes one array of names and values,
+            // and the text is one string: three allocations, however many fields.
+            Self.record("Form.Coding.text(_:)", expected: 3) {
+                do { Benchmark.consume(try coding.text(output)) } catch {}
+            }
+        }
+
+        @Test
         func `Form.Error.within(_:) by hand`() {
             Self.record("Form.Error.within(_:)", expected: 1) {
                 Benchmark.consume(Self.failure.within("c"))

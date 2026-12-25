@@ -28,6 +28,16 @@ extension Form.Coding {
 
     @inlinable
     public func pairs(_ output: Output) throws(Form.Error) -> [Form.Pair] {
+        try node(writing: output).pairs
+    }
+
+    @inlinable
+    public func text(_ output: Output) throws(Form.Error) -> Swift.String {
+        WHATWG.Form_URL_Encoded.serialize(try node(writing: output).pairs { ($0, $1) })
+    }
+
+    @inlinable
+    internal func node(writing output: Output) throws(Form.Error) -> Form.Node {
         var node = Form.Node.empty
         try serialize(output, into: &node)
         switch node {
@@ -37,12 +47,7 @@ extension Form.Coding {
             guard node.nests(maximum: Form.Node.depth) else {
                 throw .shape(path: [], expected: "names at most \(Form.Node.depth) levels deep")
             }
-            return node.pairs
+            return node
         }
-    }
-
-    @inlinable
-    public func text(_ output: Output) throws(Form.Error) -> Swift.String {
-        WHATWG.Form_URL_Encoded.serialize(try pairs(output).map { ($0.name, $0.value) })
     }
 }

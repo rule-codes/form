@@ -28,7 +28,10 @@ extension Form.Record: Form.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing Output, into buffer: inout Form.Node) throws(Form.Error) {
+        var count = 0
+        for _ in repeat each members { count += 1 }
         var written: [Form.Node.Member] = []
+        written.reserveCapacity(count)
         repeat try (each members).write(each output, into: &written)
         buffer = Form.Node(record: written)
     }
