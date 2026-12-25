@@ -46,3 +46,27 @@
         }
     }
 #endif
+#if Macros
+    extension `Form Member Types Tests` {
+        @Form
+        struct Extra: Equatable, Sendable {
+            var subject: String
+            @Prefixed("h:")
+            var headers: [String: String]
+            @Remaining
+            var additional: [String: String]
+        }
+
+        @Suite
+        struct Unclaimed {
+            @Test
+            func `the fields no other member takes are kept, and written back as they came`() throws {
+                let extra = Extra(subject: "Hi", headers: ["X": "a"], additional: ["tag": "b", "other": "c"])
+                let pairs = try Extra.fields.pairs(extra)
+                #expect(pairs.map(\.name).sorted() == ["h:X", "other", "subject", "tag"])
+                #expect(try Extra.fields.parse(pairs) == extra)
+                #expect(try Extra.fields.parse("subject=Hi") == Extra(subject: "Hi", headers: [:], additional: [:]))
+            }
+        }
+    }
+#endif

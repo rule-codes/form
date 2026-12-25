@@ -11,6 +11,13 @@
         )
 
     @attached(peer)
+    public macro Remaining() =
+        #externalMacro(
+            module: "Form_Macros_Implementation",
+            type: "Remaining"
+        )
+
+    @attached(peer)
     public macro Prefixed(_ prefix: String) =
         #externalMacro(
             module: "Form_Macros_Implementation",

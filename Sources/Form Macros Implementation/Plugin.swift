@@ -7,6 +7,7 @@
         let providingMacros: [any SwiftSyntaxMacros.Macro.Type] = [
             Macro.self,
             Prefixed.self,
+            Remaining.self,
         ]
     }
 #else

@@ -12,6 +12,7 @@
             let arrays: Arrays
             let omitted: Bool
             let isPrefixed: Bool
+            let isRemaining: Bool
         }
     }
 
@@ -19,16 +20,18 @@
         static func all(of record: StructDeclSyntax, keys: Keys, nulls: Nulls, arrays: Arrays, omitted: Bool) -> [Self] {
             record.stored.map { name, type, attributes in
                 let prefix = attributes.argument(of: "Prefixed")
-                let key = prefix ?? attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
+                let isRemaining = attributes.marks("Remaining")
+                let key = isRemaining ? "\"\"" : prefix ?? attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
                 return Self(
                     name: name,
                     key: key,
                     type: type,
-                    absent: attributes.argument(of: "Absent") ?? (prefix == nil ? nil : "[:]"),
+                    absent: attributes.argument(of: "Absent") ?? (prefix == nil && !isRemaining ? nil : "[:]"),
                     nulls: nulls,
                     arrays: arrays,
                     omitted: omitted,
-                    isPrefixed: prefix != nil
+                    isPrefixed: prefix != nil,
+                    isRemaining: isRemaining
                 )
             }
         }
@@ -53,13 +56,28 @@
             return ("\(alias).Fields", "\(alias).fields")
         }
 
-        func expression(absent index: Int, aliases: inout [String]) -> (type: String, value: String) {
+        func expression(absent index: Int, claimed: [Self], aliases: inout [String]) -> (type: String, value: String) {
             let absent = absent.map { _ in ", absent: __FormSelf.__FormAbsent\(index)\(omitted ? ", omitted: .omitted" : "")" } ?? ""
             let coder = coder(for: type, aliases: &aliases)
+            guard !isRemaining else {
+                let keys = claimed.filter { !$0.isPrefixed && !$0.isRemaining }.map(\.key).joined(separator: ", ")
+                let prefixes = claimed.filter(\.isPrefixed).map(\.key).joined(separator: ", ")
+                let claim = "Form.Node.Claim(keys: [\(keys)], prefixes: [\(prefixes)])"
+                return (coder.type, "Form.Member(others: \(claim), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
+            }
             guard !isPrefixed else {
                 return (coder.type, "Form.Member(prefixed: \(key), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
             }
             return (coder.type, "Form.Member(\(key), \(coder.value)\(absent))")
+        }
+    }
+
+    extension AttributeListSyntax {
+        func marks(_ name: String) -> Bool {
+            contains { element in
+                guard case .attribute(let attribute) = element else { return false }
+                return attribute.attributeName.as(IdentifierTypeSyntax.self)?.name.text == name
+            }
         }
     }
 #endif

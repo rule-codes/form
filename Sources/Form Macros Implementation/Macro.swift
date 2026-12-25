@@ -29,7 +29,7 @@
             )
             Self.diagnose(record, members: members, context: context)
             var types: [String] = []
-            let expressions = members.enumerated().map { $1.expression(absent: $0, aliases: &types) }
+            let expressions = members.enumerated().map { $1.expression(absent: $0, claimed: members, aliases: &types) }
             let labels = record.labels(for: members.map(\.name))
             let properties = expressions.enumerated().map { "private var member\($0): Form.Member<\($1.type)> { \($1.value) }" }.joined(separator: "\n    ")
             let values = members.indices.map { index in
@@ -85,6 +85,9 @@
             }
             for name in record.conditional {
                 context.diagnose(Diagnostic(node: name, message: Message(text: "@Form does not code `\(name.text)` inside #if")))
+            }
+            if members.filter(\.isRemaining).count > 1 {
+                context.diagnose(Diagnostic(node: record.name, message: Message(text: "@Form reads `@Remaining` on one property only")))
             }
             var named: [String: String] = [:]
             for member in members {

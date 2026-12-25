@@ -7,6 +7,7 @@ extension Form {
         public let value: Value
         public let absent: Value.Output?
         public let prefixed: Swift.Bool
+        public let others: Form.Node.Claim?
         public let omits: (@Sendable (Value.Output) -> Swift.Bool)?
 
         @inlinable
@@ -15,6 +16,7 @@ extension Form {
             self.value = value
             self.absent = absent
             self.prefixed = false
+            self.others = nil
             self.omits = nil
         }
 
@@ -25,6 +27,7 @@ extension Form {
             self.value = value
             self.absent = absent
             self.prefixed = false
+            self.others = nil
             if omitted == .omitted {
                 let equal: @Sendable (Value.Output) -> Swift.Bool = { output in output == absent }
                 self.omits = equal
@@ -39,6 +42,17 @@ extension Form {
             self.value = value
             self.absent = absent
             self.prefixed = true
+            self.others = nil
+            self.omits = nil
+        }
+
+        @inlinable
+        public init(others claimed: Form.Node.Claim, _ value: Value, absent: Value.Output? = nil) {
+            self.key = ""
+            self.value = value
+            self.absent = absent
+            self.prefixed = true
+            self.others = claimed
             self.omits = nil
         }
     }
@@ -50,7 +64,7 @@ extension Form.Member {
 
     @inlinable
     public func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
-        var child = prefixed ? node.members(prefixed: key) : lookup(in: node)
+        var child = others.map(node.members(outside:)) ?? (prefixed ? node.members(prefixed: key) : lookup(in: node))
         if child == .empty, let absent { return absent }
         do throws(Form.Error) {
             return try value.parse(&child)
