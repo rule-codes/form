@@ -18,6 +18,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Form IETF RFC 3986", package: "form")`
 - `.product(name: "Form IETF RFC 4122", package: "form")`
 - `.product(name: "Form Domain", package: "form")`
+- `.product(name: "Form IETF RFC 4648", package: "form")`
+- `.product(name: "Form Decimal", package: "form")`
+- `.product(name: "Form IETF RFC 3339", package: "form")`
+- `.product(name: "Form IETF RFC 4291", package: "form")`
+- `.product(name: "Form IETF RFC 6570", package: "form")`
+- `.product(name: "Form IETF RFC 791", package: "form")`
 
 ## Products
 
@@ -30,6 +36,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form IETF RFC 3986` (library)
 - `Form IETF RFC 4122` (library)
 - `Form Domain` (library)
+- `Form IETF RFC 4648` (library)
+- `Form Decimal` (library)
+- `Form IETF RFC 3339` (library)
+- `Form IETF RFC 4291` (library)
+- `Form IETF RFC 6570` (library)
+- `Form IETF RFC 791` (library)
 
 ## Traits
 
@@ -41,6 +53,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO_639`
 - `Tagged`
 - `Macros`
+- `IETF_RFC_4648`
+- `Decimal`
+- `IETF_RFC_3339`
+- `IETF_RFC_4291`
+- `IETF_RFC_6570`
+- `IETF_RFC_791`
 
 ## Platforms
 
