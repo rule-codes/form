@@ -24,6 +24,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Form IETF RFC 4291", package: "form")`
 - `.product(name: "Form IETF RFC 6570", package: "form")`
 - `.product(name: "Form IETF RFC 791", package: "form")`
+- `.product(name: "Form IETF RFC 5646", package: "form")`
 
 ## Products
 
@@ -42,6 +43,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form IETF RFC 4291` (library)
 - `Form IETF RFC 6570` (library)
 - `Form IETF RFC 791` (library)
+- `Form IETF RFC 5646` (library)
 
 ## Traits
 
@@ -59,6 +61,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF_RFC_4291`
 - `IETF_RFC_6570`
 - `IETF_RFC_791`
+- `IETF_RFC_5646`
 
 ## Platforms
 
