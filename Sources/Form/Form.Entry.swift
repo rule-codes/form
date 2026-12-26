@@ -26,7 +26,13 @@ extension Form.Entry: Form.Coding {
 
     @inlinable
     public var shape: Form.Shape {
-        .record([Form.Member(key, Swift.String.fields).shape, Form.Member(name, value).shape])
+        var trail = Form.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape {
+        .record([Form.Member(key, Swift.String.fields).shape(in: &trail), Form.Member(name, value).shape(in: &trail)])
     }
 
     @inlinable

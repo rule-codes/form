@@ -23,7 +23,13 @@ extension Form.Optional: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
-    public var shape: Form.Shape { .optional(wrapped.shape) }
+    public var shape: Form.Shape {
+        var trail = Form.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape { .optional(wrapped.shape(in: &trail)) }
 
     @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Wrapped.Output? {

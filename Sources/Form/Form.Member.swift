@@ -69,7 +69,13 @@ extension Form.Member {
 
     @inlinable
     public var shape: Form.Shape.Member {
-        let shape = value.shape
+        var trail = Form.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape.Member {
+        let shape = value.shape(in: &trail)
         let isOptional = if case .optional = shape { true } else { false }
         return Form.Shape.Member(place, shape, isRequired: absent == nil && !isOptional)
     }

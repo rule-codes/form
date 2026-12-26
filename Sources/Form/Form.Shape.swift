@@ -9,5 +9,15 @@ extension Form {
         case array(Form.Shape, Form.Shape.Layout)
         case optional(Form.Shape)
         case removable(Form.Shape)
+        case named(Swift.String, Form.Shape)
+        case reference(Swift.String)
+    }
+}
+
+extension Form.Shape {
+
+    @inlinable
+    public var unnamed: Form.Shape {
+        if case .named(_, let shape) = self { shape } else { self }
     }
 }

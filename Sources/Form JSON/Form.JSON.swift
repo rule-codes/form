@@ -23,7 +23,19 @@
         public typealias Buffer = [UInt8]
         public typealias Failure = JSON::JSON.Error
 
-        public var shape: JSON::JSON.Shape { JSON::JSON.Shape(fields.shape) }
+        public var shape: JSON::JSON.Shape {
+            var trail = JSON::JSON.Shape.Trail()
+            return shape(in: &trail)
+        }
+
+        public func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+            var form = Form.Shape.Trail()
+            let shape = fields.shape(in: &form)
+            return JSON::JSON.Shape(shape) { name in
+                guard let identity = form.identity(of: name) else { return name }
+                return trail.name(name, for: identity)
+            }
+        }
 
         public func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Fields.Output {
             try parse(json: try JSON::JSON.coder.parse(&input))
@@ -31,11 +43,11 @@
 
         public func parse(json: JSON::JSON) throws(JSON::JSON.Error) -> Fields.Output {
             let shape = fields.shape
-            var node = try Form.Node(json, as: shape, lists: .indexed)
+            var node = try Form.Node(json, as: shape, lists: .indexed, definitions: shape.definitions)
             do throws(Form.Error) {
                 return try fields.parse(&node)
             } catch {
-                var other = try Form.Node(json, as: shape, lists: .repeated)
+                var other = try Form.Node(json, as: shape, lists: .repeated, definitions: shape.definitions)
                 guard let output = Self.output(fields, &other) else { throw JSON::JSON.Error(error) }
                 return output
             }
@@ -52,7 +64,8 @@
             } catch {
                 throw JSON::JSON.Error(error)
             }
-            return try node.json(as: fields.shape)
+            let shape = fields.shape
+            return try node.json(as: shape, definitions: shape.definitions)
         }
 
         private static func output(_ fields: Fields, _ node: inout Form.Node) -> Fields.Output? {

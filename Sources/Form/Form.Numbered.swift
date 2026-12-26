@@ -23,7 +23,13 @@ extension Form.Numbered: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
-    public var shape: Form.Shape { .array(element.shape, .numbered(under: name)) }
+    public var shape: Form.Shape {
+        var trail = Form.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape { .array(element.shape(in: &trail), .numbered(under: name)) }
 
     @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Element.Output] {

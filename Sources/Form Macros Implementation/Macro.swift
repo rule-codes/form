@@ -35,7 +35,8 @@
                 let label = labels[index].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? ""
                 return "\(label)try member\(index).read(from: node)"
             }
-            let shapes = members.indices.map { "member\($0).shape" }.joined(separator: ", ")
+            let shapes = members.indices.map { "member\($0).shape(in: &trail)" }.joined(separator: ", ")
+            let title = record.name.trimmedDescription.filter { $0 != "`" }
             let writes = members.enumerated().map { "try member\($0).write(output.`\($1.name)`, into: &members)" }.joined(separator: "\n        ")
             var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
             declarations += types.enumerated().map { "private typealias __Form\(raw: $0) = \(raw: $1)" }
@@ -49,7 +50,14 @@
 
                     \(raw: access)init() {}
 
-                    \(raw: access)var shape: Form::Form.Shape { .record([\(raw: shapes)]) }
+                    \(raw: access)var shape: Form::Form.Shape {
+                        var trail = Form::Form.Shape.Trail()
+                        return shape(in: &trail)
+                    }
+
+                    \(raw: access)func shape(in trail: inout Form::Form.Shape.Trail) -> Form::Form.Shape {
+                        trail.record(Self.self, named: "\(raw: title)") { \(raw: members.isEmpty ? "_" : "trail") in [\(raw: shapes)] }
+                    }
 
                     \(raw: access)func parse(_ input: inout Form::Form.Node) throws(Form::Form.Error) -> __FormSelf {
                         let \(raw: members.isEmpty ? "_" : "node") = try input.record()

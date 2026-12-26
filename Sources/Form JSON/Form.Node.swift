@@ -4,14 +4,19 @@
 
     extension Form.Node {
 
-        init(_ json: JSON::JSON, as shape: Form.Shape, lists: Form.Arrays) throws(JSON::JSON.Error) {
+        init(_ json: JSON::JSON, as shape: Form.Shape, lists: Form.Arrays, definitions: [String: Form.Shape]) throws(JSON::JSON.Error) {
             guard !json.isNull else {
                 self = shape.isRemovable ? .value("") : .empty
                 return
             }
             switch shape {
             case .any: self = try Self(json, lists: lists)
-            case .optional(let wrapped), .removable(let wrapped): self = try Self(json, as: wrapped, lists: lists)
+
+            case .optional(let wrapped), .removable(let wrapped), .named(_, let wrapped):
+                self = try Self(json, as: wrapped, lists: lists, definitions: definitions)
+
+            case .reference(let name):
+                self = try Self(json, as: definitions[name] ?? .any, lists: lists, definitions: definitions)
 
             case .scalar(let kind):
                 guard kind.fits(json), let text = Self.text(json) else { throw .typeMismatch(expected: "\(kind)", got: json.serialize()) }
@@ -19,19 +24,24 @@
 
             case .dictionary(let value):
                 guard let members = json.object else { throw .typeMismatch(expected: "object", got: json.serialize()) }
-                self = .init(record: try members.map { key, json throws(JSON::JSON.Error) in Member(key: key, node: try Self(json, as: value, lists: lists)) })
+                self = .init(record: try members.map { key, json throws(JSON::JSON.Error) in Member(key: key, node: try Self(json, as: value, lists: lists, definitions: definitions)) })
 
             case .array(let element, let layout):
                 guard let elements = json.array else { throw .typeMismatch(expected: "array", got: json.serialize()) }
-                self = try Self(try elements.map { json throws(JSON::JSON.Error) in try Self(json, as: element, lists: lists) }, in: layout)
+                self = try Self(try elements.map { json throws(JSON::JSON.Error) in try Self(json, as: element, lists: lists, definitions: definitions) }, in: layout)
 
             case .record(let members):
                 guard let object = json.object else { throw .typeMismatch(expected: "object", got: json.serialize()) }
-                self = try Self(object.map { ($0.key, $0.value) }, as: members, lists: lists)
+                self = try Self(object.map { ($0.key, $0.value) }, as: members, lists: lists, definitions: definitions)
             }
         }
 
-        private init(_ object: [(key: String, value: JSON::JSON)], as members: [Form.Shape.Member], lists: Form.Arrays) throws(JSON::JSON.Error) {
+        private init(
+            _ object: [(key: String, value: JSON::JSON)],
+            as members: [Form.Shape.Member],
+            lists: Form.Arrays,
+            definitions: [String: Form.Shape]
+        ) throws(JSON::JSON.Error) {
             let taken = Set(members.compactMap(\.place.key))
             let others = object.filter { !taken.contains($0.key) }.map { ($0.key, $0.value) }
             var written: [Member] = []
@@ -47,7 +57,7 @@
                 } else {
                     json = .object(others)
                 }
-                let child = try Self(json, as: member.shape, lists: lists)
+                let child = try Self(json, as: member.shape, lists: lists, definitions: definitions)
                 guard child != .empty else { continue }
                 do throws(Form.Error) {
                     try member.place.write(child, into: &written)
@@ -82,9 +92,9 @@
 
         private init(_ json: JSON::JSON, lists: Form.Arrays) throws(JSON::JSON.Error) {
             if let members = json.object {
-                self = .init(record: try members.map { key, json throws(JSON::JSON.Error) in Member(key: key, node: try Self(json, as: .any, lists: lists)) })
+                self = .init(record: try members.map { key, json throws(JSON::JSON.Error) in Member(key: key, node: try Self(json, as: .any, lists: lists, definitions: [:])) })
             } else if let elements = json.array {
-                let nodes = try elements.map { json throws(JSON::JSON.Error) in try Self(json, as: .any, lists: lists) }
+                let nodes = try elements.map { json throws(JSON::JSON.Error) in try Self(json, as: .any, lists: lists, definitions: [:]) }
                 self = try Self(nodes, in: lists == .indexed ? .indexed : .repeated)
             } else {
                 self = Self.text(json).map(Self.value) ?? .empty
@@ -106,28 +116,30 @@
 
     extension Form.Node {
 
-        func json(as shape: Form.Shape) throws(JSON::JSON.Error) -> JSON::JSON {
+        func json(as shape: Form.Shape, definitions: [String: Form.Shape]) throws(JSON::JSON.Error) -> JSON::JSON {
             switch shape {
             case .any: return json
-            case .optional(let wrapped): return self == .empty ? .null : try json(as: wrapped)
-            case .removable(let wrapped): return self == .value("") ? .null : try json(as: wrapped)
+            case .optional(let wrapped): return self == .empty ? .null : try json(as: wrapped, definitions: definitions)
+            case .named(_, let shape): return try json(as: shape, definitions: definitions)
+            case .reference(let name): return try json(as: definitions[name] ?? .any, definitions: definitions)
+            case .removable(let wrapped): return self == .value("") ? .null : try json(as: wrapped, definitions: definitions)
 
             case .scalar(let kind):
                 guard case .value(let text) = self else { return self == .empty ? .null : json }
                 return kind == .text ? .string(text) : try JSON::JSON.parse(text)
 
             case .dictionary(let value):
-                return .object(try children.map { member throws(JSON::JSON.Error) in (member.key, try member.node.json(as: value)) })
+                return .object(try children.map { member throws(JSON::JSON.Error) in (member.key, try member.node.json(as: value, definitions: definitions)) })
 
             case .array(let element, let layout):
-                return .array(try elements(in: layout).map { node throws(JSON::JSON.Error) in try node.json(as: element) })
+                return .array(try elements(in: layout).map { node throws(JSON::JSON.Error) in try node.json(as: element, definitions: definitions) })
 
             case .record(let members):
                 var written: [(String, JSON::JSON)] = []
                 for member in members {
                     let child = member.place.read(from: self)
                     guard child != .empty || member.isRequired else { continue }
-                    let json = try child.json(as: member.shape)
+                    let json = try child.json(as: member.shape, definitions: definitions)
                     if let key = member.place.key { written.append((key, json)) } else { written += (json.object ?? []).map { ($0.key, $0.value) } }
                 }
                 return .object(written)

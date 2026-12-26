@@ -22,8 +22,17 @@ extension Form.Record: Form.Coding {
 
     @inlinable
     public var shape: Form.Shape {
+        var trail = Form.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape {
+        var count = 0
+        for _ in repeat each members { count += 1 }
         var shapes: [Form.Shape.Member] = []
-        for member in repeat each members { shapes.append(member.shape) }
+        shapes.reserveCapacity(count)
+        for member in repeat each members { shapes.append(member.shape(in: &trail)) }
         return .record(shapes)
     }
 

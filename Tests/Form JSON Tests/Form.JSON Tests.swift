@@ -34,6 +34,13 @@
         var others: [String: String]
     }
 
+    @Form
+    struct Tree: Form.Coded, Equatable {
+        var name: String
+        var children: [Tree]?
+        var named: [String: Tree]?
+    }
+
     private struct Cleared: Form.Coding {
         typealias Input = Form.Node
         typealias Output = Int?

@@ -11,6 +11,8 @@ extension Form {
         Output: Copyable & Escapable
     {
         var shape: Form.Shape { get }
+
+        func shape(in trail: inout Form.Shape.Trail) -> Form.Shape
     }
 }
 
@@ -18,6 +20,9 @@ extension Form.Coding {
 
     @inlinable
     public var shape: Form.Shape { .any }
+
+    @inlinable
+    public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape { shape }
 }
 
 extension Form.Coding {
