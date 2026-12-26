@@ -30,13 +30,13 @@
             var types: [String] = []
             let expressions = members.enumerated().map { $1.expression(absent: $0, claimed: members, aliases: &types) }
             let labels = record.labels(for: members.map(\.name))
-            let properties = expressions.enumerated().map { "private var member\($0): Form.Member<\($1.type)> { \($1.value) }" }.joined(separator: "\n    ")
+            let properties = expressions.enumerated().map { "private var member\($0): Form::Form.Member<\($1.type)> { \($1.value) }" }.joined(separator: "\n    ")
             let values = members.indices.map { index in
                 let label = labels[index].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? ""
                 return "\(label)try member\(index).read(from: node)"
             }
             let shapes = members.indices.map { "member\($0).shape" }.joined(separator: ", ")
-            let writes = members.enumerated().map { "try member\($0).write(output.\($1.name), into: &members)" }.joined(separator: "\n        ")
+            let writes = members.enumerated().map { "try member\($0).write(output.`\($1.name)`, into: &members)" }.joined(separator: "\n        ")
             var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
             declarations += types.enumerated().map { "private typealias __Form\(raw: $0) = \(raw: $1)" }
             declarations += members.enumerated().compactMap { index, member in
@@ -44,22 +44,22 @@
             }
             declarations += [
                 """
-                \(raw: access)struct Fields: Form.Coding {
+                \(raw: access)struct Fields: Form::Form.Coding {
                     \(raw: properties)
 
                     \(raw: access)init() {}
 
-                    \(raw: access)var shape: Form.Shape { .record([\(raw: shapes)]) }
+                    \(raw: access)var shape: Form::Form.Shape { .record([\(raw: shapes)]) }
 
-                    \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> __FormSelf {
+                    \(raw: access)func parse(_ input: inout Form::Form.Node) throws(Form::Form.Error) -> __FormSelf {
                         let \(raw: members.isEmpty ? "_" : "node") = try input.record()
                         return __FormSelf(\(raw: values.joined(separator: ", ")))
                     }
 
-                    \(raw: access)func serialize(_ output: borrowing __FormSelf, into buffer: inout Form.Node) throws(Form.Error) {
-                        \(raw: members.isEmpty ? "let" : "var") members: [Form.Node.Member] = []
+                    \(raw: access)func serialize(_ output: borrowing __FormSelf, into buffer: inout Form::Form.Node) throws(Form::Form.Error) {
+                        \(raw: members.isEmpty ? "let" : "var") members: [Form::Form.Node.Member] = []
                         \(raw: writes)
-                        buffer = Form.Node(record: members)
+                        buffer = Form::Form.Node(record: members)
                     }
                 }
                 """,
@@ -157,7 +157,7 @@
             in context: some MacroExpansionContext
         ) throws -> [ExtensionDeclSyntax] {
             guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
-            return [try ExtensionDeclSyntax("extension \(type.trimmed): Form.Coded {}")]
+            return [try ExtensionDeclSyntax("extension \(type.trimmed): Form::Form.Coded {}")]
         }
     }
 

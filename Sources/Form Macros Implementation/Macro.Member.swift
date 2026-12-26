@@ -40,16 +40,16 @@
             if let wrapped = type.wrapped {
                 let inner = coder(for: wrapped, aliases: &aliases)
                 let nulls = nulls == .written ? ", nulls: .written" : ""
-                return ("Form.Optional<\(inner.type)>", "Form.Optional(\(inner.value)\(nulls))")
+                return ("Form::Form.Optional<\(inner.type)>", "Form::Form.Optional(\(inner.value)\(nulls))")
             }
             if let element = type.element {
                 let inner = coder(for: element, aliases: &aliases)
-                let array = arrays == .repeated ? "Form.Repeated" : "Form.Array"
+                let array = arrays == .repeated ? "Form::Form.Repeated" : "Form::Form.Array"
                 return ("\(array)<\(inner.type)>", "\(array)(\(inner.value))")
             }
             if let pair = type.pair, ["String", "Swift.String"].contains(pair.key.trimmedDescription) {
                 let inner = coder(for: pair.value, aliases: &aliases)
-                return ("Form.Dictionary<\(inner.type)>", "Form.Dictionary(\(inner.value))")
+                return ("Form::Form.Dictionary<\(inner.type)>", "Form::Form.Dictionary(\(inner.value))")
             }
             let alias = "__Form\(aliases.count)"
             aliases.append(type.trimmedDescription)
@@ -62,13 +62,13 @@
             guard !isRemaining else {
                 let keys = claimed.filter { !$0.isPrefixed && !$0.isRemaining }.map(\.key).joined(separator: ", ")
                 let prefixes = claimed.filter(\.isPrefixed).map(\.key).joined(separator: ", ")
-                let claim = "Form.Node.Claim(keys: [\(keys)], prefixes: [\(prefixes)])"
-                return (coder.type, "Form.Member(others: \(claim), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
+                let claim = "Form::Form.Node.Claim(keys: [\(keys)], prefixes: [\(prefixes)])"
+                return (coder.type, "Form::Form.Member(others: \(claim), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
             }
             guard !isPrefixed else {
-                return (coder.type, "Form.Member(prefixed: \(key), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
+                return (coder.type, "Form::Form.Member(prefixed: \(key), \(coder.value), absent: __FormSelf.__FormAbsent\(index))")
             }
-            return (coder.type, "Form.Member(\(key), \(coder.value)\(absent))")
+            return (coder.type, "Form::Form.Member(\(key), \(coder.value)\(absent))")
         }
     }
 

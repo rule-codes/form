@@ -93,6 +93,22 @@
         }
 
         @Form
+        struct Word: Equatable, Sendable {
+            var `self`: Int
+            var `init`: Int?
+        }
+
+        enum Vendor {
+            struct Form {}
+
+            @Form_Macros::Form
+            struct Filter: Equatable, Sendable {
+                var label: String
+                var ids: [Int]?
+            }
+        }
+
+        @Form
         struct Pack<each T>: Equatable, Sendable {
             var a: Int
         }
@@ -123,6 +139,18 @@
             func `an implicitly unwrapped optional is coded as an optional`() throws {
                 #expect(try Unwrapped.fields.parse("d=3").d == 3)
                 #expect(try Unwrapped.fields.parse("").d == nil)
+            }
+
+            @Test
+            func `a record beside a type named Form is coded by this module`() throws {
+                #expect(try Vendor.Filter.fields.parse("label=a") == Vendor.Filter(label: "a", ids: nil))
+            }
+
+            @Test
+            func `a member named self or init is written as the member`() throws {
+                let word = Word(self: 1, init: 2)
+                #expect(try Word.fields.text(word) == "self=1&init=2")
+                #expect(try Word.fields.parse("self=1&init=2") == word)
             }
 
             @Test
