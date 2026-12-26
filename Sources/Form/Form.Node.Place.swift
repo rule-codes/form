@@ -1,6 +1,6 @@
 extension Form.Node {
 
-    @frozen public enum Place: Swift.Hashable, Swift.Sendable {
+    @frozen public enum Place: Swift.Hashable {
         case named(Swift.String)
         case prefixed(Swift.String)
         case others(Form.Node.Claim)

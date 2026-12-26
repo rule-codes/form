@@ -1,6 +1,6 @@
 extension Form.Node {
 
-    @frozen public struct Claim: Sendable, Hashable {
+    @frozen public struct Claim: Hashable {
 
         public let keys: [Swift.String]
 
