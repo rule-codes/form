@@ -23,6 +23,9 @@ extension Form.Numbered: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape { .array(element.shape, .numbered(under: name)) }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Element.Output] {
         if input == .value("") { return [] }
         let node = name.map { input[$0] } ?? input

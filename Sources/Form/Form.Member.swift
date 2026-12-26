@@ -63,20 +63,26 @@ extension Form.Member: Sendable where Value: Sendable, Value.Output: Sendable {}
 extension Form.Member {
 
     @inlinable
+    public var place: Form.Node.Place {
+        others.map(Form.Node.Place.others) ?? (prefixed ? .prefixed(key) : .named(key))
+    }
+
+    @inlinable
+    public var shape: Form.Shape.Member {
+        let shape = value.shape
+        let isOptional = if case .optional = shape { true } else { false }
+        return Form.Shape.Member(place, shape, isRequired: absent == nil && !isOptional)
+    }
+
+    @inlinable
     public func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
-        var child = others.map(node.members(outside:)) ?? (prefixed ? node.members(prefixed: key) : lookup(in: node))
+        var child = place.read(from: node)
         if child == .empty, let absent { return absent }
         do throws(Form.Error) {
             return try value.parse(&child)
         } catch {
             throw located(error)
         }
-    }
-
-    @inlinable
-    internal func lookup(in node: Form.Node) -> Form.Node {
-        guard let path = Form.Node.path(key) else { return node[key] }
-        return path.reduce(node) { $0[$1] }
     }
 
     @inlinable
@@ -108,21 +114,6 @@ extension Form.Member {
             }
             return
         }
-        guard prefixed else {
-            guard let path = Form.Node.path(key) else {
-                try Form.Node.Member(key: key, node: child).append(to: &members, named: key)
-                return
-            }
-            var nested = child
-            for segment in path.dropFirst().reversed() {
-                nested = .members([Form.Node.Member(key: segment, node: nested)])
-            }
-            try Form.Node.Member(key: path[0], node: nested).append(to: &members, named: key)
-            return
-        }
-        guard case .members(let named) = child else { throw .shape(path: [key], expected: "members") }
-        for member in named {
-            try Form.Node.Member(key: key + member.key, node: member.node).append(to: &members, named: key + member.key)
-        }
+        try place.write(child, into: &members)
     }
 }

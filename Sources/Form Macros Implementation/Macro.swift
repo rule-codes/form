@@ -5,7 +5,6 @@
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacros
 
-    @frozen
     public enum Macro {}
 
     extension Macro: MemberMacro {
@@ -36,6 +35,7 @@
                 let label = labels[index].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? ""
                 return "\(label)try member\(index).read(from: node)"
             }
+            let shapes = members.indices.map { "member\($0).shape" }.joined(separator: ", ")
             let writes = members.enumerated().map { "try member\($0).write(output.\($1.name), into: &members)" }.joined(separator: "\n        ")
             var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
             declarations += types.enumerated().map { "private typealias __Form\(raw: $0) = \(raw: $1)" }
@@ -48,6 +48,8 @@
                     \(raw: properties)
 
                     \(raw: access)init() {}
+
+                    \(raw: access)var shape: Form.Shape { .record([\(raw: shapes)]) }
 
                     \(raw: access)func parse(_ input: inout Form.Node) throws(Form.Error) -> __FormSelf {
                         let \(raw: members.isEmpty ? "_" : "node") = try input.record()

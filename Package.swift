@@ -15,6 +15,7 @@ let package = Package(
     products: [
         .library(name: "Form", targets: ["Form"]),
         .library(name: "Form Macros", targets: ["Form Macros"]),
+        .library(name: "Form JSON", targets: ["Form JSON"]),
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
         .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
         .library(name: "Form ISO 3166", targets: ["Form ISO 3166"]),
@@ -41,6 +42,7 @@ let package = Package(
         .trait(name: "ISO_639"),
         .trait(name: "Tagged"),
         .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
+        .trait(name: "JSON", description: "Form JSON: a form coder read and written as JSON, with its shape"),
         .trait(name: "Decimal", description: "Form Decimal, which codes a decimal number as its text"),
         .trait(name: "IETF_RFC_3339", description: "Form IETF RFC 3339, which codes a date and a time as its text"),
         .trait(name: "IETF_RFC_4291", description: "Form IETF RFC 4291, which codes an IPv6 address as its text"),
@@ -103,6 +105,14 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "Form Macros Implementation"),
+            ]
+        ),
+        .target(
+            name: "Form JSON",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["JSON"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
         ),
         .target(
@@ -226,6 +236,15 @@ let package = Package(
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON Macros", package: "json"),
+            ]
+        ),
+        .testTarget(
+            name: "Form JSON Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form JSON"),
+                .product(name: "JSON", package: "json"),
             ]
         ),
         .testTarget(

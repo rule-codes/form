@@ -23,6 +23,9 @@ extension Form.Optional: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape { .optional(wrapped.shape) }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Wrapped.Output? {
         switch input {
         case .empty: return nil

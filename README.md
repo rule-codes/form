@@ -11,6 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/form", branch: "main")`
 - `.product(name: "Form", package: "form")`
 - `.product(name: "Form Macros", package: "form")`
+- `.product(name: "Form JSON", package: "form")`, which needs `traits: ["JSON"]` on the `.package` line
 - `.product(name: "Form Tagged", package: "form")`
 - `.product(name: "Form ISO 4217", package: "form")`
 - `.product(name: "Form ISO 3166", package: "form")`
@@ -30,6 +31,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Form` (library)
 - `Form Macros` (library)
+- `Form JSON` (library): `Form.JSON(X.fields)` reads and writes a form value as JSON, and tells its shape
 - `Form Tagged` (library)
 - `Form ISO 4217` (library)
 - `Form ISO 3166` (library)
@@ -48,6 +50,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ## Traits
 
 - `IETF_RFC_3986`
+- `JSON`
 - `IETF_RFC_9562`
 - `Domain`
 - `ISO_3166`

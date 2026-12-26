@@ -21,6 +21,9 @@ extension Form.Array: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape { .array(element.shape, .indexed) }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Element.Output] {
         switch input {
         case .empty: return []

@@ -21,6 +21,13 @@ extension Form.Record: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape {
+        var shapes: [Form.Shape.Member] = []
+        for member in repeat each members { shapes.append(member.shape) }
+        return .record(shapes)
+    }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Output {
         let node = try input.record()
         return (repeat try (each members).read(from: node))

@@ -9,7 +9,15 @@ extension Form {
         Buffer == Form.Node,
         Failure == Form.Error,
         Output: Copyable & Escapable
-    {}
+    {
+        var shape: Form.Shape { get }
+    }
+}
+
+extension Form.Coding {
+
+    @inlinable
+    public var shape: Form.Shape { .any }
 }
 
 extension Form.Coding {

@@ -16,6 +16,9 @@ extension Form.Scalar: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape { .scalar(.init(of: Value.self)) }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Value {
         switch input {
         case .empty: throw .missing(path: [])

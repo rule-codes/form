@@ -21,6 +21,9 @@ extension Form.Dictionary: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape { .dictionary(value.shape) }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Swift.String: Value.Output] {
         switch input {
         case .empty: return [:]

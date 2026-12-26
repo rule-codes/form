@@ -21,6 +21,9 @@ extension Form.Repeated: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape { .array(element.shape, .repeated) }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> [Element.Output] {
         let texts: [Swift.String]
         switch input {

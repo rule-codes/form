@@ -25,6 +25,11 @@ extension Form.Entry: Form.Coding {
     public typealias Failure = Form.Error
 
     @inlinable
+    public var shape: Form.Shape {
+        .record([Form.Member(key, Swift.String.fields).shape, Form.Member(name, value).shape])
+    }
+
+    @inlinable
     public func parse(_ input: inout Form.Node) throws(Form.Error) -> Output {
         let node = try input.record()
         return (
