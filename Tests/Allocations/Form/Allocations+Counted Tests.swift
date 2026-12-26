@@ -76,7 +76,7 @@
         @Test
         func `Form.Coding.parse(_:in:) allocates 1`() {
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.Coding.parse(_:in:)", expected: 1) { Benchmark.consume(try? Self.kept1.parse(Self.kept6, in: Self.kept9)) }
+            Self.record("Form.Coding.parse(_:in:)", expected: 1) { do { Benchmark.consume(try Self.kept1.parse(Self.kept6, in: Self.kept9)) } catch {} }
         }
 
         @Test
@@ -109,7 +109,7 @@
         func `Form.Entry.parse(_:) allocates 1`() {
             var argument1 = Self.kept4
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.Entry.parse(_:)", expected: 1) { Benchmark.consume(try? Self.kept13.parse(&argument1)) }
+            Self.record("Form.Entry.parse(_:)", expected: 1) { do { Benchmark.consume(try Self.kept13.parse(&argument1)) } catch {} }
         }
 
         @Test
@@ -128,13 +128,13 @@
         @Test
         func `Form.Node.init(_:in:) allocates 1`() {
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.Node.init(_:in:)", expected: 1) { Benchmark.consume(try? Form.Node(Self.kept8)) }
+            Self.record("Form.Node.init(_:in:)", expected: 1) { do { Benchmark.consume(try Form.Node(Self.kept8)) } catch {} }
         }
 
         @Test
         func `Form.Node.init(encoded:in:) allocates 1`() {
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.Node.init(encoded:in:)", expected: 1) { Benchmark.consume(try? Form.Node(encoded: Self.kept6)) }
+            Self.record("Form.Node.init(encoded:in:)", expected: 1) { do { Benchmark.consume(try Form.Node(encoded: Self.kept6)) } catch {} }
         }
 
         @Test
@@ -154,7 +154,7 @@
         func `Form.Numbered.serialize(_:into:) allocates 1`() {
             var argument1 = Self.kept4
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.Numbered.serialize(_:into:)", expected: 1) { Benchmark.consume(try? Self.kept23.serialize(Self.kept5, into: &argument1)) }
+            Self.record("Form.Numbered.serialize(_:into:)", expected: 1) { do { Benchmark.consume(try Self.kept23.serialize(Self.kept5, into: &argument1)) } catch {} }
         }
 
         @Test

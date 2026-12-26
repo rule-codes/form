@@ -38,7 +38,7 @@
         @Test
         func `Form.JSON.parse(json:) allocates 1`() {
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.JSON.parse(json:)", expected: 1) { Benchmark.consume(try? Self.kept2.parse(json: Self.kept5)) }
+            Self.record("Form.JSON.parse(json:)", expected: 1) { do { Benchmark.consume(try Self.kept2.parse(json: Self.kept5)) } catch {} }
         }
 
         @Test
@@ -46,13 +46,13 @@
             var argument1 = Self.kept7
             argument1.reserveCapacity(4096)
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.JSON.serialize(_:into:)", expected: 1) { Benchmark.consume(try? Self.kept2.serialize(Self.kept6, into: &argument1)) }
+            Self.record("Form.JSON.serialize(_:into:)", expected: 1) { do { Benchmark.consume(try Self.kept2.serialize(Self.kept6, into: &argument1)) } catch {} }
         }
 
         @Test
         func `Form.JSON.json(_:) allocates 1`() {
             // CEILING: What is returned or written is made of new arrays, texts or boxes, one allocation each.
-            Self.record("Form.JSON.json(_:)", expected: 1) { Benchmark.consume(try? Self.kept2.json(Self.kept6)) }
+            Self.record("Form.JSON.json(_:)", expected: 1) { do { Benchmark.consume(try Self.kept2.json(Self.kept6)) } catch {} }
         }
     }
 #endif
