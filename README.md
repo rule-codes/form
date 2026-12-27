@@ -31,7 +31,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Form` (library)
 - `Form Macros` (library)
-- `Form JSON` (library): `Form.JSON(X.fields)` reads and writes a form value as JSON, and tells its shape
+- `Form JSON` (library): `Form.JSON(X.fields)` reads and writes a form value as JSON, and tells its shape; `JSON.Text` is a field whose text is a value's JSON, in ASCII
 - `Form Tagged` (library)
 - `Form ISO 4217` (library)
 - `Form ISO 3166` (library)
