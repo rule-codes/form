@@ -234,8 +234,8 @@ let package = Package(
                 .target(name: "Form"),
                 .target(name: "Form Macros"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "JSON", package: "json"),
-                .product(name: "JSON Macros", package: "json"),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Macros"])),
+                .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Macros"])),
             ]
         ),
         .testTarget(
@@ -244,7 +244,7 @@ let package = Package(
                 .target(name: "Form"),
                 .target(name: "Form Macros"),
                 .target(name: "Form JSON"),
-                .product(name: "JSON", package: "json"),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["JSON", "Macros"])),
             ]
         ),
         .testTarget(
@@ -322,7 +322,7 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form IETF RFC 4122"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562", "Macros"])),
             ]
         ),
         .testTarget(
