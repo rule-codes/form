@@ -31,6 +31,7 @@ let package = Package(
         .library(name: "Form IETF RFC 6570", targets: ["Form IETF RFC 6570"]),
         .library(name: "Form IETF RFC 791", targets: ["Form IETF RFC 791"]),
         .library(name: "Form IETF RFC 5646", targets: ["Form IETF RFC 5646"]),
+        .library(name: "Form Version", targets: ["Form Version"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3986"),
@@ -42,6 +43,7 @@ let package = Package(
         .trait(name: "ISO_4217"),
         .trait(name: "ISO_639"),
         .trait(name: "Tagged"),
+        .trait(name: "Version", description: "Form Version, which codes an upstream version as its text"),
         .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
         .trait(name: "JSON", description: "Form JSON: a form coder read and written as JSON, with its shape"),
         .trait(name: "XML", description: "Form XML: a form value read and written as the text of an XML element"),
@@ -81,6 +83,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/xml", branch: "main"),
+        .package(url: "https://github.com/rule-codes/version", branch: "main"),
     ],
     targets: [
         .target(
@@ -236,6 +239,14 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_791"])),
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791", condition: .when(traits: ["IETF_RFC_791"])),
+            ]
+        ),
+        .target(
+            name: "Form Version",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Version"])),
+                .product(name: "Version", package: "version", condition: .when(traits: ["Version"])),
             ]
         ),
         .testTarget(
@@ -395,6 +406,14 @@ let package = Package(
                 .target(name: "Form IETF RFC 791"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_791"])),
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791", condition: .when(traits: ["IETF_RFC_791"])),
+            ]
+        ),
+        .testTarget(
+            name: "Form Version Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Version"),
+                .product(name: "Version", package: "version", condition: .when(traits: ["Version"])),
             ]
         ),
     ],

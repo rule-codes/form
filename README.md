@@ -27,6 +27,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Form IETF RFC 6570", package: "form")`
 - `.product(name: "Form IETF RFC 791", package: "form")`
 - `.product(name: "Form IETF RFC 5646", package: "form")`
+- `.product(name: "Form Version", package: "form")`, which needs `traits: ["Version"]` on the `.package` line
 
 ## Products
 
@@ -48,6 +49,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form IETF RFC 6570` (library)
 - `Form IETF RFC 791` (library)
 - `Form IETF RFC 5646` (library)
+- `Form Version` (library): `Version.Opaque` is a form field, read and written as its text
 
 ## Traits
 
@@ -55,6 +57,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON`
 - `IETF_RFC_9562`
 - `Domain`
+- `Version`
 - `ISO_3166`
 - `ISO_4217`
 - `ISO_639`
