@@ -1,0 +1,79 @@
+[
+  {
+    "place": "Sources/Form JSON/Form.JSON.swift json call",
+    "digest": "9b0e1ad0804f9377-78dcc8026a55931c",
+    "claim": "safe",
+    "reason": "Only a coder of forms can stand here: Fields is a Form.Coding, and that protocol in Form.Coding.swift fixes Buffer to Form.Node. The places below that can stop read or write text as ASCII and JSON, so none of them writes into a node; a coder of forms answers a value it cannot write with a thrown Form.Error.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form Macros Implementation/Macro.Message.swift diagnosticID unseen",
+    "digest": "687febf57ec354ad-8722acb2718d82f3",
+    "claim": "safe",
+    "reason": "This initializer keeps the two names it is handed, here the literal Form twice.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form Macros Implementation/Macro.swift declaration unseen",
+    "digest": "f5f449bbafa2ee3a-c51fb786253880a9",
+    "claim": "safe",
+    "reason": "A raw interpolation takes every text: the parser of swift-syntax reads text that is no Swift as a tree that holds errors, and never stops. It is handed text, which declaration takes unchanged.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form Macros Implementation/Macro.swift report unseen",
+    "digest": "1ae02f48470f5046-d79ea1bc9dc21a82",
+    "claim": "safe",
+    "reason": "The context of the compiler takes every diagnostic and shows it. It is handed one Diagnostic, made in the same call from the node and the message report takes.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form Macros Implementation/Macro.swift report unseen",
+    "digest": "852932a496f41e43-d79ea1bc9dc21a82",
+    "claim": "safe",
+    "reason": "This initializer keeps what it is handed and takes every node and message. It is handed the node that was written and a Message, which is one text.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form/Form.Node.Path.swift init index",
+    "digest": "a880549ecb047b09-be12047ed23a6384",
+    "claim": "safe",
+    "reason": "Both bounds are indices of bytes: index starts at open, which firstIndex(of:) found, and moves by index(after:) while it is below endIndex; first is such a next index, kept in start by the case for an opening bracket.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form/Form.Node.Path.swift init range",
+    "digest": "e2573934a87b06b0-be12047ed23a6384",
+    "claim": "safe",
+    "reason": "first is start, which only the case for an opening bracket writes, with the index after that bracket. The loop then goes on at that index, so index is first or lies after it.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form/Form.Node.swift Form.Node.reserved result",
+    "digest": "68056620441aecda",
+    "claim": "unnoticeable",
+    "reason": "reserved bounds only leaves, and leaves is read only by reserveCapacity in pairs(in:_:). With 0 the array grows as pairs are appended: the same pairs, more slowly.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form/Form.Node.swift leaves arithmetic",
+    "digest": "e99e88569adf0aea-6281460aa534670d",
+    "claim": "safe",
+    "reason": "Each side is at most reserved, 2 to the power 24, by Swift.min. Neither is negative: leaves is 0, 1, the count of an array, or this sum, which starts at 0. So the sum lies between 0 and 2 to the power 25.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form/Form.Record.swift Form.Record.count result",
+    "digest": "82e04065dcd5f235",
+    "claim": "unnoticeable",
+    "reason": "count is read only by reserveCapacity in shape(in:) and serialize(_:into:). With 0 the arrays grow as members are appended: the same members, more slowly.",
+    "writer": 9927
+  },
+  {
+    "place": "Sources/Form/Form.Record.swift count arithmetic",
+    "digest": "25f6e512f05e8140-ae1ec5621c806508",
+    "claim": "safe",
+    "reason": "count starts at 0 and add runs once for each member of the pack, which the types of the record write out one by one; no type has Int.max of them.",
+    "writer": 9927
+  }
+]
