@@ -25,6 +25,14 @@
             #expect(try JSON.Text<[String: String]>.fields.parse(&node) == given)
         }
 
+        @Test(arguments: ["", "{", #"{"path":1}"#])
+        func `a text that is not the JSON of the value is refused`(text: String) {
+            var node = Form.Node.value(text)
+            #expect(throws: Form.Error.invalid(path: [], value: text, expected: "Dictionary<String, String>")) {
+                try JSON.Text<[String: String]>.fields.parse(&node)
+            }
+        }
+
         @Test
         func `a value its coder refuses is not written`() {
             var node = Form.Node.empty
