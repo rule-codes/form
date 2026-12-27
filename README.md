@@ -12,6 +12,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Form", package: "form")`
 - `.product(name: "Form Macros", package: "form")`
 - `.product(name: "Form JSON", package: "form")`, which needs `traits: ["JSON"]` on the `.package` line
+- `.product(name: "Form XML", package: "form")`, which needs `traits: ["XML"]` on the `.package` line
 - `.product(name: "Form Tagged", package: "form")`
 - `.product(name: "Form ISO 4217", package: "form")`
 - `.product(name: "Form ISO 3166", package: "form")`
@@ -32,6 +33,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form` (library)
 - `Form Macros` (library)
 - `Form JSON` (library): `Form.JSON(X.fields)` reads and writes a form value as JSON, and tells its shape; `JSON.Text` is a field whose text is a value's JSON, in ASCII
+- `Form XML` (library): `XML.Coder(form: X.self)` reads and writes a form value as the text of an XML element
 - `Form Tagged` (library)
 - `Form ISO 4217` (library)
 - `Form ISO 3166` (library)

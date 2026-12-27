@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "Form", targets: ["Form"]),
         .library(name: "Form Macros", targets: ["Form Macros"]),
         .library(name: "Form JSON", targets: ["Form JSON"]),
+        .library(name: "Form XML", targets: ["Form XML"]),
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
         .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
         .library(name: "Form ISO 3166", targets: ["Form ISO 3166"]),
@@ -43,6 +44,7 @@ let package = Package(
         .trait(name: "Tagged"),
         .trait(name: "Macros", description: "Form Macros, the @Form macro, which takes swift-syntax"),
         .trait(name: "JSON", description: "Form JSON: a form coder read and written as JSON, with its shape"),
+        .trait(name: "XML", description: "Form XML: a form value read and written as the text of an XML element"),
         .trait(name: "Decimal", description: "Form Decimal, which codes a decimal number as its text"),
         .trait(name: "IETF_RFC_3339", description: "Form IETF RFC 3339, which codes a date and a time as its text"),
         .trait(name: "IETF_RFC_4291", description: "Form IETF RFC 4291, which codes an IPv6 address as its text"),
@@ -78,6 +80,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/xml", branch: "main"),
     ],
     targets: [
         .target(
@@ -113,6 +116,13 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["JSON"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
+            ]
+        ),
+        .target(
+            name: "Form XML",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "XML", package: "xml", condition: .when(traits: ["XML"])),
             ]
         ),
         .target(
@@ -245,6 +255,14 @@ let package = Package(
                 .target(name: "Form Macros"),
                 .target(name: "Form JSON"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON", "Macros"])),
+            ]
+        ),
+        .testTarget(
+            name: "Form XML Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form XML"),
+                .product(name: "XML", package: "xml", condition: .when(traits: ["XML"])),
             ]
         ),
         .testTarget(
