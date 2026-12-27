@@ -6,6 +6,23 @@
     enum `Form.Shape Tests` {}
 
     extension `Form.Shape Tests` {
+        struct Unshaped<Value: Form.Coding>: Form.Coding {
+            typealias Input = Form.Node
+            typealias Output = Value.Output
+            typealias Buffer = Form.Node
+            typealias Failure = Form.Error
+
+            let value: Value
+
+            init(_ value: Value) { self.value = value }
+
+            func parse(_ input: inout Form.Node) throws(Form.Error) -> Value.Output { try value.parse(&input) }
+
+            func serialize(_ output: borrowing Value.Output, into buffer: inout Form.Node) throws(Form.Error) {
+                try value.serialize(output, into: &buffer)
+            }
+        }
+
         @Form
         struct Node: Form.Coded, Equatable, Sendable {
             var children: [Node]?
@@ -83,6 +100,40 @@
             let point = Form.Shape.record([member("x", .scalar(.integer), isRequired: true)])
             let ends = [member("from", point, isRequired: true), member("to", point, isRequired: true)]
             #expect(Segment.fields.shape == .record(ends))
+        }
+
+        @Test
+        static func `each coder tells the shape of what it reads`() {
+            let text = Form.Shape.scalar(.text)
+
+            #expect(Form.Array(String.fields).shape == .array(text, .indexed))
+            #expect(Form.Dictionary(String.fields).shape == .dictionary(text))
+            #expect(Form.Repeated(String.fields).shape == .array(text, .repeated))
+            #expect(Form.Numbered(String.fields, under: "member").shape == .array(text, .numbered(under: "member")))
+            #expect(Form.Optional(String.fields).shape == .optional(text))
+            #expect(String.fields.map(to: { $0 }, from: { $0 }).shape == text)
+            #expect(Form.Member("x", Int.fields).shape == member("x", .scalar(.integer), isRequired: true))
+            #expect(Form.Entry(Int.fields).shape == .record([member("key", text, isRequired: true), member("value", .scalar(.integer), isRequired: true)]))
+        }
+
+        @Test
+        static func `a coder that tells no shape may read anything`() {
+            #expect(Unshaped(String.fields).shape == .any)
+        }
+
+        @Test
+        static func `a shape without its name is the shape it names`() {
+            #expect(node.unnamed == .record([member("children", list(.reference("Node")))]))
+            #expect(Form.Shape.any.unnamed == .any)
+        }
+
+        @Test
+        static func `a name of a shape leads back to the type it was given`() {
+            var trail = Form.Shape.Trail()
+            _ = Node.fields.shape(in: &trail)
+
+            #expect(trail.identity(of: "Node") != nil)
+            #expect(trail.identity(of: "Point") == nil)
         }
 
         #if os(macOS) || os(Linux) || os(Windows)

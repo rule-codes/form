@@ -10,7 +10,12 @@
         @Test(arguments: ["en", "pt-BR", "hy-Latn-IT-arevela", "zh-Hant-CN-x-private1-private2"])
         func `a language tag is read and written as a form value`(text: String) throws {
             var node = Form.Node.value(text)
-            #expect(try IETF.RFC.`5646`.Tag.fields.parse(&node).value == text)
+            let tag = try IETF.RFC.`5646`.Tag.fields.parse(&node)
+            var written = Form.Node.empty
+            try IETF.RFC.`5646`.Tag.fields.serialize(tag, into: &written)
+
+            #expect(tag.value == text)
+            #expect(written == .value(text))
         }
 
         @Test
