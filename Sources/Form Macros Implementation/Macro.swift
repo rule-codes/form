@@ -15,7 +15,7 @@
             in context: some MacroExpansionContext
         ) -> [DeclSyntax] {
             guard let record = declaration.as(StructDeclSyntax.self) else {
-                context.diagnose(Diagnostic(node: node, message: Message(text: "@Form codes a struct only")))
+                Self.report(Message(text: "@Form codes a struct only"), at: node, in: context)
                 return []
             }
             let access = Self.access(of: record, context: context)
@@ -31,49 +31,57 @@
             let expressions = members.enumerated().map { $1.expression(absent: $0, claimed: members, aliases: &types) }
             let labels = record.labels(for: members.map(\.name))
             let properties = expressions.enumerated().map { "private var member\($0): Form::Form.Member<\($1.type)> { \($1.value) }" }.joined(separator: "\n    ")
-            let values = members.indices.map { index in
-                let label = labels[index].map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? ""
+            let values = zip(members.indices, labels).map { index, label in
+                let label = label.map { ["inout", "var", "let"].contains($0) ? "`\($0)`: " : "\($0): " } ?? ""
                 return "\(label)try member\(index).read(from: node)"
             }
             let shapes = members.indices.map { "member\($0).shape(in: &trail)" }.joined(separator: ", ")
             let title = record.name.trimmedDescription.filter { $0 != "`" }
             let writes = members.enumerated().map { "try member\($0).write(output.`\($1.name)`, into: &members)" }.joined(separator: "\n        ")
-            var declarations: [DeclSyntax] = ["\(raw: access)typealias __FormSelf = Self"]
-            declarations += types.enumerated().map { "private typealias __Form\(raw: $0) = \(raw: $1)" }
+            var declarations = ["\(access)typealias __FormSelf = Self"]
+            declarations += types.enumerated().map { "private typealias __Form\($0) = \($1)" }
             declarations += members.enumerated().compactMap { index, member in
-                member.absent.map { "private static var __FormAbsent\(raw: index): \(member.type) { \(raw: $0) }" }
+                member.absent.map { "private static var __FormAbsent\(index): \(member.type) { \($0) }" }
             }
             declarations += [
                 """
-                \(raw: access)struct Fields: Form::Form.Coding {
-                    \(raw: properties)
+                \(access)struct Fields: Form::Form.Coding {
+                    \(properties)
 
-                    \(raw: access)init() {}
+                    \(access)init() {}
 
-                    \(raw: access)var shape: Form::Form.Shape {
+                    \(access)var shape: Form::Form.Shape {
                         var trail = Form::Form.Shape.Trail()
                         return shape(in: &trail)
                     }
 
-                    \(raw: access)func shape(in trail: inout Form::Form.Shape.Trail) -> Form::Form.Shape {
-                        trail.record(Self.self, named: "\(raw: title)") { \(raw: members.isEmpty ? "_" : "trail") in [\(raw: shapes)] }
+                    \(access)func shape(in trail: inout Form::Form.Shape.Trail) -> Form::Form.Shape {
+                        trail.record(Self.self, named: "\(title)") { \(members.isEmpty ? "_" : "trail") in [\(shapes)] }
                     }
 
-                    \(raw: access)func parse(_ input: inout Form::Form.Node) throws(Form::Form.Error) -> __FormSelf {
-                        let \(raw: members.isEmpty ? "_" : "node") = try input.record()
-                        return __FormSelf(\(raw: values.joined(separator: ", ")))
+                    \(access)func parse(_ input: inout Form::Form.Node) throws(Form::Form.Error) -> __FormSelf {
+                        let \(members.isEmpty ? "_" : "node") = try input.record()
+                        return __FormSelf(\(values.joined(separator: ", ")))
                     }
 
-                    \(raw: access)func serialize(_ output: borrowing __FormSelf, into buffer: inout Form::Form.Node) throws(Form::Form.Error) {
-                        \(raw: members.isEmpty ? "let" : "var") members: [Form::Form.Node.Member] = []
-                        \(raw: writes)
+                    \(access)func serialize(_ output: borrowing __FormSelf, into buffer: inout Form::Form.Node) throws(Form::Form.Error) {
+                        \(members.isEmpty ? "let" : "var") members: [Form::Form.Node.Member] = []
+                        \(writes)
                         buffer = Form::Form.Node(record: members)
                     }
                 }
                 """,
-                "\(raw: access)static var fields: Self.Fields { Self.Fields() }",
+                "\(access)static var fields: Self.Fields { Self.Fields() }",
             ]
-            return declarations
+            return declarations.map(Self.declaration)
+        }
+    }
+
+    extension Macro {
+        static func declaration(_ text: String) -> DeclSyntax { "\(raw: text)" }
+
+        static func report(_ message: Message, at node: some SyntaxProtocol, in context: some MacroExpansionContext) {
+            context.diagnose(Diagnostic(node: node, message: message))
         }
     }
 
@@ -91,19 +99,19 @@
 
         static func diagnose(_ record: StructDeclSyntax, members: [Member], context: some MacroExpansionContext) {
             for name in record.unannotated {
-                context.diagnose(Diagnostic(node: name, message: Message(text: "@Form codes `\(name.text)` only with its type written")))
+                Self.report(Message(text: "@Form codes `\(name.text)` only with its type written"), at: name, in: context)
             }
             for name in record.conditional {
-                context.diagnose(Diagnostic(node: name, message: Message(text: "@Form does not code `\(name.text)` inside #if")))
+                Self.report(Message(text: "@Form does not code `\(name.text)` inside #if"), at: name, in: context)
             }
             if members.filter(\.isRemaining).count > 1 {
-                context.diagnose(Diagnostic(node: record.name, message: Message(text: "@Form reads `@Remaining` on one property only")))
+                Self.report(Message(text: "@Form reads `@Remaining` on one property only"), at: record.name, in: context)
             }
             var named: [String: String] = [:]
             for member in members {
                 if let first = named[member.key] {
                     let text = "@Form writes the key \(member.key) for both `\(first)` and `\(member.name)`"
-                    context.diagnose(Diagnostic(node: record.name, message: Message(text: text)))
+                    Self.report(Message(text: text), at: record.name, in: context)
                 }
                 named[member.key] = member.name
             }
@@ -117,7 +125,7 @@
             case "snake": return .snake
 
             case let other?:
-                context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `keys:` only as `.declared` or `.snake`, not `\(other)`")))
+                Self.report(Message(text: "@Form reads `keys:` only as `.declared` or `.snake`, not `\(other)`"), at: node, in: context)
                 return .declared
             }
         }
@@ -128,7 +136,7 @@
             case "omitted": return true
 
             case let other?:
-                context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `absent:` only as `.written` or `.omitted`, not `\(other)`")))
+                Self.report(Message(text: "@Form reads `absent:` only as `.written` or `.omitted`, not `\(other)`"), at: node, in: context)
                 return false
             }
         }
@@ -139,7 +147,7 @@
             case "repeated": return .repeated
 
             case let other?:
-                context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `arrays:` only as `.indexed` or `.repeated`, not `\(other)`")))
+                Self.report(Message(text: "@Form reads `arrays:` only as `.indexed` or `.repeated`, not `\(other)`"), at: node, in: context)
                 return .indexed
             }
         }
@@ -150,7 +158,7 @@
             case "written": return .written
 
             case let other?:
-                context.diagnose(Diagnostic(node: node, message: Message(text: "@Form reads `nulls:` only as `.written` or `.omitted`, not `\(other)`")))
+                Self.report(Message(text: "@Form reads `nulls:` only as `.written` or `.omitted`, not `\(other)`"), at: node, in: context)
                 return .omitted
             }
         }
@@ -163,9 +171,9 @@
             providingExtensionsOf type: some TypeSyntaxProtocol,
             conformingTo protocols: [TypeSyntax],
             in context: some MacroExpansionContext
-        ) throws -> [ExtensionDeclSyntax] {
+        ) -> [ExtensionDeclSyntax] {
             guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
-            return [try ExtensionDeclSyntax("extension \(type.trimmed): Form::Form.Coded {}")]
+            return [Self.declaration("extension \(type.trimmed): Form::Form.Coded {}")].compactMap { $0.as(ExtensionDeclSyntax.self) }
         }
     }
 

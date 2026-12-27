@@ -82,10 +82,10 @@ extension Form.Member {
 
     @inlinable
     public func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
-        var child = place.read(from: node)
+        let child = place.read(from: node)
         if child == .empty, let absent { return absent }
         do throws(Form.Error) {
-            return try value.parse(&child)
+            return try value.parse(node: child)
         } catch {
             throw located(error)
         }
@@ -94,8 +94,8 @@ extension Form.Member {
     @inlinable
     internal func located(_ error: Form.Error) -> Form.Error {
         guard !prefixed else { return error.prefixed(by: key) }
-        guard let path = Form.Node.path(key) else { return error.within(key) }
-        return path.reversed().reduce(error) { $0.within($1) }
+        guard let path = Form.Node.Path(key) else { return error.within(key) }
+        return path.rest.reversed().reduce(error) { $0.within($1) }.within(path.head)
     }
 
     @inlinable

@@ -43,9 +43,8 @@ extension Form.Numbered: Form.Coding {
         elements.reserveCapacity(members.count)
         for index in members.indices {
             let key = "\(index + 1)"
-            var child = node[key]
             do throws(Form.Error) {
-                elements.append(try element.parse(&child))
+                elements.append(try element.parse(node: node[key]))
             } catch {
                 throw error.within(key)
             }

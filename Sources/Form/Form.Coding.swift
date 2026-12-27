@@ -28,15 +28,22 @@ extension Form.Coding {
 extension Form.Coding {
 
     @inlinable
-    public func parse(_ pairs: [Form.Pair]) throws(Form.Error) -> Output {
-        var node = try Form.Node(pairs)
+    package func parse(node: consuming Form.Node) throws(Form.Error) -> Output {
+        var node = node
         return try parse(&node)
+    }
+}
+
+extension Form.Coding {
+
+    @inlinable
+    public func parse(_ pairs: [Form.Pair]) throws(Form.Error) -> Output {
+        try parse(node: Form.Node(pairs))
     }
 
     @inlinable
     public func parse(_ text: Swift.String, in notation: Form.Notation = .bracketed) throws(Form.Error) -> Output {
-        var node = try Form.Node(encoded: text, in: notation)
-        return try parse(&node)
+        try parse(node: Form.Node(encoded: text, in: notation))
     }
 
     @inlinable

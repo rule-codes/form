@@ -7,20 +7,12 @@
     import Testing
 
     extension Allocations {
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept1: Form.Scalar<Swift.Int> = Form.Scalar<Int>()
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept2: Form.JSON<Form.Scalar<Swift.Int>> = Form.JSON<Form.Scalar<Int>>(Self.kept1)
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept3: JSON::JSON.Shape.Trail = JSON::JSON.Shape.Trail()
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept4: IETF.RFC.`8259`.Value = IETF.RFC.`8259`.Value.null
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept5: JSON::JSON = JSON::JSON(Self.kept4)
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept6: Swift.Int = 1
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) private static let kept7: [Swift.UInt8] = [1, 2, 3]
+        private static let kept1: Form.Scalar<Swift.Int> = Form.Scalar<Int>()
+        private static let kept2: Form.JSON<Form.Scalar<Swift.Int>> = Form.JSON<Form.Scalar<Int>>(Self.kept1)
+        private static let kept4: IETF.RFC.`8259`.Value = IETF.RFC.`8259`.Value.null
+        private static let kept5: JSON::JSON = JSON::JSON(Self.kept4)
+        private static let kept6: Swift.Int = 1
+        private static let kept7: [Swift.UInt8] = [1, 2, 3]
 
         @Test
         func `Form.JSON.shape allocates 1`() {
@@ -30,7 +22,7 @@
 
         @Test
         func `Form.JSON.shape(in:) allocates 1`() {
-            var argument1 = Self.kept3
+            var argument1 = JSON::JSON.Shape.Trail()
             // CEILING: A shape is an indirect value: each shape it holds is boxed, and the trail keeps what it has passed.
             Self.record("Form.JSON.shape(in:)", expected: 1) { Benchmark.consume(Self.kept2.shape(in: &argument1)) }
         }

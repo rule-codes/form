@@ -85,8 +85,10 @@
                     self = .value("")
                     return
                 }
-                let list = Self.members(nodes.enumerated().map { Member(key: "\($0 + 1)", node: $1) })
-                self = name.map { .members([Member(key: $0, node: list)]) } ?? list
+                var numbered: [Member] = []
+                numbered.reserveCapacity(nodes.count)
+                for index in nodes.indices { numbered.append(Member(key: "\(index + 1)", node: nodes[index])) }
+                self = name.map { .members([Member(key: $0, node: .members(numbered))]) } ?? .members(numbered)
             }
         }
 

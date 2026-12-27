@@ -74,46 +74,12 @@ extension Form.Node {
         return levels > 0 && members.allSatisfy { $0.node.nests(maximum: levels - 1) }
     }
 
-    @usableFromInline
-    static func path(_ name: Swift.String, in notation: Form.Notation) -> [Swift.String]? {
-        guard notation == .dotted else { return path(name) }
-        let parts = name.split(separator: ".", omittingEmptySubsequences: false).map(Swift.String.init)
-        return parts.contains("") ? nil : parts
-    }
-
-    @usableFromInline
-    static func path(_ name: Swift.String) -> [Swift.String]? {
-        let bytes = name.utf8
-        guard let open = bytes.firstIndex(of: UInt8(ascii: "[")), open != bytes.startIndex, bytes.last == UInt8(ascii: "]")
-        else { return nil }
-        var path = [Swift.String(decoding: bytes[..<open], as: UTF8.self)]
-        var start = bytes.index(after: open)
-        let end = bytes.index(before: bytes.endIndex)
-        var index = start
-        while index < end {
-            switch bytes[index] {
-            case UInt8(ascii: "["): return nil
-
-            case UInt8(ascii: "]"):
-                let next = bytes.index(after: index)
-                guard next < end, bytes[next] == UInt8(ascii: "[") else { return nil }
-                path.append(Swift.String(decoding: bytes[start..<index], as: UTF8.self))
-                start = bytes.index(after: next)
-                index = start
-
-            default: index = bytes.index(after: index)
-            }
-        }
-        path.append(Swift.String(decoding: bytes[start..<end], as: UTF8.self))
-        return path
-    }
-
     func inserting(_ value: Swift.String, named name: Swift.String, in notation: Form.Notation) throws(Form.Error) -> Self {
-        guard let path = Self.path(name, in: notation) else { return try inserting(value, under: name, then: [], name: name) }
-        guard path.count <= Self.depth else {
-            throw .shape(path: [path[0]], expected: "a name at most \(Self.depth) levels deep")
+        guard let path = Path(name, in: notation) else { return try inserting(value, under: name, then: [], name: name) }
+        guard path.rest.count < Self.depth else {
+            throw .shape(path: [path.head], expected: "a name at most \(Self.depth) levels deep")
         }
-        return try inserting(value, at: ArraySlice(path), name: name)
+        return try inserting(value, under: path.head, then: ArraySlice(path.rest), name: name)
     }
 
     func inserting(_ value: Swift.String, at path: ArraySlice<Swift.String>, name: Swift.String) throws(Form.Error) -> Self {
@@ -157,12 +123,14 @@ extension Form.Node {
         return pairs
     }
 
+    private static var reserved: Swift.Int { 1 << 24 }
+
     private var leaves: Swift.Int {
         switch self {
         case .empty: 0
         case .value: 1
         case .values(let values): values.count
-        case .members(let members): members.reduce(0) { $0 + $1.node.leaves }
+        case .members(let members): members.reduce(0) { Swift.min($0, Self.reserved) + Swift.min($1.node.leaves, Self.reserved) }
         }
     }
 

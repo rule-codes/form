@@ -40,10 +40,7 @@ extension Form.Error {
 
     @inlinable
     static func path(prefix: Swift.String, _ inner: [Swift.String]) -> [Swift.String] {
-        guard let first = inner.first else { return [prefix] }
-        var result = inner
-        result[0] = prefix + first
-        return result
+        [prefix + (inner.first ?? "")] + inner.dropFirst()
     }
 
     @inlinable

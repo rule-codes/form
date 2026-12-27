@@ -6,8 +6,7 @@ extension Coder.Text where Value: Form.Coded {
     @inlinable
     public init(text: Swift::String) {
         self.init(text) { (text: Swift::String) throws(Form.Error) in
-            var node = Form.Node.value(text)
-            return try Value.fields.parse(&node)
+            try Value.fields.parse(node: .value(text))
         }
     }
 

@@ -29,7 +29,12 @@
 
             @Test
             func `a text of the wrong alphabet is refused`() {
-                #expect(throws: Form.Error.self) { try File.fields.parse("content=-_8%3D&key=-_8%3D") }
+                #expect(throws: Form.Error.invalid(path: ["content"], value: "-_8=", expected: "padded Base64 text")) {
+                    try File.fields.parse("content=-_8%3D&key=-_8%3D")
+                }
+                #expect(throws: Form.Error.invalid(path: ["key"], value: "+/8=", expected: "base64url text")) {
+                    try File.fields.parse("content=%2B%2F8%3D&key=%2B%2F8%3D")
+                }
             }
         }
     }

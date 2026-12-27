@@ -21,5 +21,13 @@
             var node = Form.Node.value("ten")
             #expect(throws: Form.Error.self) { try Decimal::Decimal.Format128.fields.parse(&node) }
         }
+
+        @Test(arguments: ["NaN", "Infinity", "-Infinity"])
+        func `a decimal that is no finite number is refused`(text: String) {
+            var node = Form.Node.value(text)
+            #expect(throws: Form.Error.invalid(path: [], value: text, expected: "decimal number")) {
+                try Decimal::Decimal.Format128.fields.parse(&node)
+            }
+        }
     }
 #endif

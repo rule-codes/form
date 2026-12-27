@@ -16,8 +16,8 @@ extension Form.Node.Place {
         case .prefixed(let prefix): return node.members(prefixed: prefix)
 
         case .named(let key):
-            guard let path = Form.Node.path(key) else { return node[key] }
-            return path.reduce(node) { $0[$1] }
+            guard let path = Form.Node.Path(key) else { return node[key] }
+            return path.rest.reduce(node[path.head]) { $0[$1] }
         }
     }
 
@@ -29,15 +29,15 @@ extension Form.Node.Place {
         case .prefixed(let stated): prefix = stated
 
         case .named(let key):
-            guard let path = Form.Node.path(key) else {
+            guard let path = Form.Node.Path(key) else {
                 try Form.Node.Member(key: key, node: child).append(to: &members, named: key)
                 return
             }
             var nested = child
-            for segment in path.dropFirst().reversed() {
+            for segment in path.rest.reversed() {
                 nested = .members([Form.Node.Member(key: segment, node: nested)])
             }
-            try Form.Node.Member(key: path[0], node: nested).append(to: &members, named: key)
+            try Form.Node.Member(key: path.head, node: nested).append(to: &members, named: key)
             return
         }
         guard case .members(let named) = child else { throw .shape(path: [prefix], expected: "members") }

@@ -41,8 +41,7 @@ extension Form.Repeated: Form.Coding {
         var elements: [Element.Output] = []
         elements.reserveCapacity(texts.count)
         for text in texts {
-            var node = Form.Node.value(text)
-            elements.append(try element.parse(&node))
+            elements.append(try element.parse(node: .value(text)))
         }
         return elements
     }

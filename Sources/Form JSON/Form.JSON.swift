@@ -43,12 +43,12 @@
 
         public func parse(json: JSON::JSON) throws(JSON::JSON.Error) -> Fields.Output {
             let shape = fields.shape
-            var node = try Form.Node(json, as: shape, lists: .indexed, definitions: shape.definitions)
+            let node = try Form.Node(json, as: shape, lists: .indexed, definitions: shape.definitions)
             do throws(Form.Error) {
-                return try fields.parse(&node)
+                return try fields.parse(node: node)
             } catch {
-                var other = try Form.Node(json, as: shape, lists: .repeated, definitions: shape.definitions)
-                guard let output = Self.output(fields, &other) else { throw JSON::JSON.Error(error) }
+                let other = try Form.Node(json, as: shape, lists: .repeated, definitions: shape.definitions)
+                guard let output = Self.output(fields, other) else { throw JSON::JSON.Error(error) }
                 return output
             }
         }
@@ -68,9 +68,9 @@
             return try node.json(as: shape, definitions: shape.definitions)
         }
 
-        private static func output(_ fields: Fields, _ node: inout Form.Node) -> Fields.Output? {
+        private static func output(_ fields: Fields, _ node: Form.Node) -> Fields.Output? {
             do throws(Form.Error) {
-                return try fields.parse(&node)
+                return try fields.parse(node: node)
             } catch {
                 return nil
             }

@@ -40,9 +40,8 @@ extension Form.Array: Form.Coding {
             var elements: [Element.Output] = []
             elements.reserveCapacity(ordered.count)
             for member in ordered {
-                var node = member.node
                 do throws(Form.Error) {
-                    elements.append(try element.parse(&node))
+                    elements.append(try element.parse(node: member.node))
                 } catch {
                     throw error.within(member.key)
                 }
@@ -77,7 +76,7 @@ extension Form.Array {
         guard !members.allSatisfy({ $0.key.isEmpty }) else { return members }
         var slots = [Form.Node.Member?](repeating: nil, count: members.count)
         for member in members {
-            guard let index = Swift.Int(member.key), slots.indices.contains(index), slots[index] == nil else {
+            guard let index = Swift.Int(member.key), index >= 0, index < slots.count, slots[index] == nil else {
                 throw .shape(path: [member.key], expected: "an index below \(members.count)")
             }
             slots[index] = member
