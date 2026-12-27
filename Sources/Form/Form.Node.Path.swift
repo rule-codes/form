@@ -15,19 +15,25 @@ extension Form.Node.Path {
     @usableFromInline
     init?(_ name: Swift.String) {
         let bytes = name.utf8
-        guard let open = bytes.firstIndex(of: UInt8(ascii: "[")), open != bytes.startIndex, bytes.last == UInt8(ascii: "]")
-        else { return nil }
-        var inner = bytes[open...].dropFirst().dropLast()
+        guard let open = bytes.firstIndex(of: UInt8(ascii: "[")), open != bytes.startIndex else { return nil }
         var rest: [Swift.String] = []
-        while let close = inner.firstIndex(of: UInt8(ascii: "]")) {
-            let segment = inner[..<close]
-            inner = inner[close...].dropFirst()
-            guard inner.first == UInt8(ascii: "["), !segment.contains(UInt8(ascii: "[")) else { return nil }
-            inner = inner.dropFirst()
-            rest.append(Swift.String(decoding: segment, as: UTF8.self))
+        var start: Swift.String.Index?
+        var index = open
+        while index < bytes.endIndex {
+            let next = bytes.index(after: index)
+            switch (bytes[index], start) {
+            case (UInt8(ascii: "["), nil): start = next
+
+            case (UInt8(ascii: "]"), let first?):
+                rest.append(Swift.String(decoding: bytes[first..<index], as: UTF8.self))
+                start = nil
+
+            case (UInt8(ascii: "["), _), (_, nil): return nil
+            case (_, _): break
+            }
+            index = next
         }
-        guard !inner.contains(UInt8(ascii: "[")) else { return nil }
-        rest.append(Swift.String(decoding: inner, as: UTF8.self))
+        guard start == nil else { return nil }
         self.init(head: Swift.String(decoding: bytes[..<open], as: UTF8.self), rest: rest)
     }
 

@@ -19,8 +19,8 @@
                 self = try Self(json, as: definitions[name] ?? .any, lists: lists, definitions: definitions)
 
             case .scalar(let kind):
-                guard kind.fits(json), let text = Self.text(json) else { throw .typeMismatch(expected: "\(kind)", got: json.serialize()) }
-                self = .value(text)
+                guard kind.fits(json) else { throw .typeMismatch(expected: "\(kind)", got: json.serialize()) }
+                self = .value(Self.text(json))
 
             case .dictionary(let value):
                 guard let members = json.object else { throw .typeMismatch(expected: "object", got: json.serialize()) }
@@ -99,14 +99,11 @@
                 let nodes = try elements.map { json throws(JSON::JSON.Error) in try Self(json, as: .any, lists: lists, definitions: [:]) }
                 self = try Self(nodes, in: lists == .indexed ? .indexed : .repeated)
             } else {
-                self = Self.text(json).map(Self.value) ?? .empty
+                self = .value(Self.text(json))
             }
         }
 
-        private static func text(_ json: JSON::JSON) -> String? {
-            if let text = json.value.string { return text }
-            return json.isNumber || json.isBool ? json.serialize() : nil
-        }
+        private static func text(_ json: JSON::JSON) -> String { json.value.string ?? json.serialize() }
 
         private static func texts(_ nodes: [Self]) throws(JSON::JSON.Error) -> [String] {
             try nodes.map { node throws(JSON::JSON.Error) in

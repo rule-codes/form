@@ -28,11 +28,9 @@ extension Form.Record: Form.Coding {
 
     @inlinable
     public func shape(in trail: inout Form.Shape.Trail) -> Form.Shape {
-        var count = 0
-        for _ in repeat each members { count += 1 }
         var shapes: [Form.Shape.Member] = []
         shapes.reserveCapacity(count)
-        for member in repeat each members { shapes.append(member.shape(in: &trail)) }
+        repeat shapes.append((each members).shape(in: &trail))
         return .record(shapes)
     }
 
@@ -44,12 +42,21 @@ extension Form.Record: Form.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing Output, into buffer: inout Form.Node) throws(Form.Error) {
-        var count = 0
-        for _ in repeat each members { count += 1 }
         var written: [Form.Node.Member] = []
         written.reserveCapacity(count)
         repeat try (each members).write(each output, into: &written)
         buffer = Form.Node(record: written)
+    }
+}
+
+extension Form.Record {
+
+    @inlinable
+    internal var count: Swift.Int {
+        var count = 0
+        func add<Item>(_: Form.Member<Item>) { count += 1 }
+        repeat add(each members)
+        return count
     }
 }
 

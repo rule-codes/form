@@ -97,6 +97,24 @@
         }
 
         @Test
+        func `a name refers to its shape wherever the shape was named`() throws {
+            let point = Form.Shape.named("Point", .record([.init(.named("x"), .scalar(.integer), isRequired: true)]))
+            let line = Form.Shape.named("Line", .record([.init(.named("width"), .named("Width", .scalar(.integer)), isRequired: true)]))
+            let shape = Form.Shape.record([
+                .init(.named("points"), .dictionary(point), isRequired: true),
+                .init(.named("line"), line, isRequired: true),
+                .init(.named("end"), .reference("Point"), isRequired: true),
+                .init(.named("gap"), .reference("Width"), isRequired: true),
+            ])
+            let json = #"{"points":{"a":{"x":1}},"line":{"width":2},"end":{"x":3},"gap":4}"#
+            let form = Form.JSON(Whole(shape: shape))
+            #expect(try form.json(form.parse(json: JSON.parse(json))).serialize() == json)
+            #expect(throws: JSON.Error.typeMismatch(expected: "integer", got: #""4""#)) {
+                try form.parse(json: JSON.parse(#"{"points":{},"line":{"width":2},"end":{"x":3},"gap":"4"}"#))
+            }
+        }
+
+        @Test
         func `an empty numbered list reads as its name alone`() throws {
             #expect(try Form.JSON(Whole(shape: .array(Self.text, .numbered(under: "member")))).parse(json: JSON.parse("[]")) == .value(""))
         }

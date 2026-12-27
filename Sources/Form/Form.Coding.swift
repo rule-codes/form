@@ -29,8 +29,7 @@ extension Form.Coding {
 
     @inlinable
     package func parse(node: consuming Form.Node) throws(Form.Error) -> Output {
-        var node = node
-        return try parse(&node)
+        try parse(&node)
     }
 }
 

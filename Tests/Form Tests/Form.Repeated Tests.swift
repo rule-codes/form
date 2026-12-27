@@ -25,6 +25,7 @@ extension `Repeated Tests`.Unit {
 
         #expect(read.0 == ["a", "b"])
         #expect(read.1 == ["x", "y"])
+        #expect(try Form.Repeated(Form.Scalar<String>()).parse("") == [])
         #expect(try Self.tags.parse([Form.Pair("to", "a")]).1 == [])
     }
 
