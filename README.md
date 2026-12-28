@@ -10,66 +10,67 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/form", branch: "main")`
 - `.product(name: "Form", package: "form")`
-- `.product(name: "Form Macros", package: "form")`
+- `.product(name: "Form Macros", package: "form")`, which needs `traits: ["Macros"]` on the `.package` line
 - `.product(name: "Form JSON", package: "form")`, which needs `traits: ["JSON"]` on the `.package` line
 - `.product(name: "Form XML", package: "form")`, which needs `traits: ["XML"]` on the `.package` line
-- `.product(name: "Form Tagged", package: "form")`
-- `.product(name: "Form ISO 4217", package: "form")`
-- `.product(name: "Form ISO 3166", package: "form")`
-- `.product(name: "Form ISO 639", package: "form")`
-- `.product(name: "Form IETF RFC 3986", package: "form")`
+- `.product(name: "Form Tagged", package: "form")`, which needs `traits: ["Tagged"]` on the `.package` line
+- `.product(name: "Form ISO 4217", package: "form")`, which needs `traits: ["ISO_4217"]` on the `.package` line
+- `.product(name: "Form ISO 3166", package: "form")`, which needs `traits: ["ISO_3166"]` on the `.package` line
+- `.product(name: "Form ISO 639", package: "form")`, which needs `traits: ["ISO_639"]` on the `.package` line
+- `.product(name: "Form IETF RFC 3986", package: "form")`, which needs `traits: ["IETF_RFC_3986"]` on the `.package` line
 - `.product(name: "Form IETF RFC 4122", package: "form")`
-- `.product(name: "Form Domain", package: "form")`
-- `.product(name: "Form IETF RFC 4648", package: "form")`
-- `.product(name: "Form Decimal", package: "form")`
-- `.product(name: "Form IETF RFC 3339", package: "form")`
-- `.product(name: "Form IETF RFC 4291", package: "form")`
-- `.product(name: "Form IETF RFC 6570", package: "form")`
-- `.product(name: "Form IETF RFC 791", package: "form")`
-- `.product(name: "Form IETF RFC 5646", package: "form")`
+- `.product(name: "Form IETF RFC 4648", package: "form")`, which needs `traits: ["IETF_RFC_4648"]` on the `.package` line
+- `.product(name: "Form Domain", package: "form")`, which needs `traits: ["Domain"]` on the `.package` line
+- `.product(name: "Form Decimal", package: "form")`, which needs `traits: ["Decimal"]` on the `.package` line
+- `.product(name: "Form IETF RFC 3339", package: "form")`, which needs `traits: ["IETF_RFC_3339"]` on the `.package` line
+- `.product(name: "Form IETF RFC 4291", package: "form")`, which needs `traits: ["IETF_RFC_4291"]` on the `.package` line
+- `.product(name: "Form IETF RFC 6570", package: "form")`, which needs `traits: ["IETF_RFC_6570"]` on the `.package` line
+- `.product(name: "Form IETF RFC 791", package: "form")`, which needs `traits: ["IETF_RFC_791"]` on the `.package` line
+- `.product(name: "Form IETF RFC 5646", package: "form")`, which needs `traits: ["IETF_RFC_5646"]` on the `.package` line
 - `.product(name: "Form Version", package: "form")`, which needs `traits: ["Version"]` on the `.package` line
 
 ## Products
 
 - `Form` (library)
 - `Form Macros` (library)
-- `Form JSON` (library): `Form.JSON(X.fields)` reads and writes a form value as JSON, and tells its shape; `JSON.Text` is a field whose text is a value's JSON, in ASCII
-- `Form XML` (library): `XML.Coder(form: X.self)` reads and writes a form value as the text of an XML element
+- `Form JSON` (library)
+- `Form XML` (library)
 - `Form Tagged` (library)
 - `Form ISO 4217` (library)
 - `Form ISO 3166` (library)
 - `Form ISO 639` (library)
 - `Form IETF RFC 3986` (library)
 - `Form IETF RFC 4122` (library)
-- `Form Domain` (library)
 - `Form IETF RFC 4648` (library)
+- `Form Domain` (library)
 - `Form Decimal` (library)
 - `Form IETF RFC 3339` (library)
 - `Form IETF RFC 4291` (library)
 - `Form IETF RFC 6570` (library)
 - `Form IETF RFC 791` (library)
 - `Form IETF RFC 5646` (library)
-- `Form Version` (library): `Version.Opaque` is a form field, read and written as its text
+- `Form Version` (library)
 
 ## Traits
 
 - `IETF_RFC_3986`
-- `JSON`
+- `IETF_RFC_5646`
+- `IETF_RFC_4648`
 - `IETF_RFC_9562`
 - `Domain`
-- `Version`
 - `ISO_3166`
 - `ISO_4217`
 - `ISO_639`
 - `Tagged`
+- `Version`
 - `Macros`
-- `IETF_RFC_4648`
+- `JSON`
+- `XML`
 - `Decimal`
 - `IETF_RFC_3339`
 - `IETF_RFC_4291`
 - `IETF_RFC_6570`
 - `IETF_RFC_791`
-- `IETF_RFC_5646`
 
 ## Platforms
 
@@ -106,7 +107,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form.Error` (enum)
 - `Form.Member` (struct)
 - `Form.Node` (enum)
+- `Form.Node.Claim` (struct)
 - `Form.Node.Member` (struct)
+- `Form.Node.Place` (enum)
 - `Form.Notation` (enum)
 - `Form.Numbered` (struct)
 - `Form.Numbered.Buffer` (typealias)
@@ -134,11 +137,23 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form.Scalar.Failure` (typealias)
 - `Form.Scalar.Input` (typealias)
 - `Form.Scalar.Output` (typealias)
+- `Form.Shape` (enum)
+- `Form.Shape.Kind` (enum)
+- `Form.Shape.Layout` (enum)
+- `Form.Shape.Member` (struct)
+- `Form.Shape.Trail` (struct)
+
+### Form_JSON
+
+- `Form.JSON` (struct)
+- `Form.JSON.Buffer` (typealias)
+- `Form.JSON.Failure` (typealias)
+- `Form.JSON.Input` (typealias)
+- `Form.JSON.Output` (typealias)
+- `JSON.Text` (struct)
 
 ### Form_Macros
 
 - `Form(keys:nulls:arrays:absent:)` (macro)
-
-### Form_Macros_Implementation
-
-- `Macro` (enum)
+- `Prefixed(_:)` (macro)
+- `Remaining()` (macro)
