@@ -74,6 +74,23 @@ struct `Form.Node Tests` {
     }
 
     @Test
+    func `many pairs are read in one pass over them, whether their names differ or repeat`() throws {
+        let count = 100_000
+        let distinct = try Form.Node((0..<count).map { Form.Pair("a[\($0)]", "1") })
+        let repeated = try Form.Node((0..<count).map { _ in Form.Pair("a", "1") })
+        #expect(distinct.pairs.count == count)
+        #expect(repeated == Self.member("a", .values(Array(repeating: "1", count: count))))
+    }
+
+    @Test
+    func `a repeated name is found among many names at every level`() throws {
+        let names = (0..<20).map { "a[b\($0)]" }
+        let node = try Form.Node((names + names).map { Form.Pair($0, "1") })
+        let members = (0..<20).map { Form.Node.Member(key: "b\($0)", node: .values(["1", "1"])) }
+        #expect(node == Self.member("a", .members(members)))
+    }
+
+    @Test
     func `a name is at most 32 levels deep, read and written`() throws {
         #expect(try Form.Node([Form.Pair(Self.name(32), "1")]) == Self.nested(32))
         #expect(try Whole().pairs(Self.nested(32)) == [Form.Pair(Self.name(32), "1")])

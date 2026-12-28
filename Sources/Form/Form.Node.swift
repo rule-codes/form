@@ -14,16 +14,18 @@ extension Form.Node {
 
     public init(_ pairs: [Form.Pair], in notation: Form.Notation = .bracketed) throws(Form.Error) {
         var node = Self.empty
+        var index = Index()
         for pair in pairs {
-            node = try node.inserting(pair.value, named: pair.name, in: notation)
+            try node.insert(pair.value, named: pair.name, in: notation, index: &index)
         }
         self = node
     }
 
     public init(encoded text: Swift.String, in notation: Form.Notation = .bracketed) throws(Form.Error) {
         var node = Self.empty
+        var index = Index()
         for (name, value) in WHATWG.Form_URL_Encoded.Pairs(text) {
-            node = try node.inserting(value, named: name, in: notation)
+            try node.insert(value, named: name, in: notation, index: &index)
         }
         self = node
     }
@@ -74,44 +76,69 @@ extension Form.Node {
         return levels > 0 && members.allSatisfy { $0.node.nests(maximum: levels - 1) }
     }
 
-    func inserting(_ value: Swift.String, named name: Swift.String, in notation: Form.Notation) throws(Form.Error) -> Self {
-        guard let path = Path(name, in: notation) else { return try inserting(value, under: name, then: [], name: name) }
+    private mutating func insert(
+        _ value: Swift.String,
+        named name: Swift.String,
+        in notation: Form.Notation,
+        index: inout Index
+    ) throws(Form.Error) {
+        guard let path = Path(name, in: notation) else {
+            try insert(value, under: name, then: [], name: name, index: &index)
+            return
+        }
         guard path.rest.count < Self.depth else {
             throw .shape(path: [path.head], expected: "a name at most \(Self.depth) levels deep")
         }
-        return try inserting(value, under: path.head, then: ArraySlice(path.rest), name: name)
+        try insert(value, under: path.head, then: ArraySlice(path.rest), name: name, index: &index)
     }
 
-    func inserting(_ value: Swift.String, at path: ArraySlice<Swift.String>, name: Swift.String) throws(Form.Error) -> Self {
-        guard let key = path.first else {
-            switch self {
-            case .empty: return .value(value)
-            case .value(let first): return .values([first, value])
-            case .values(let values): return .values(values + [value])
-            case .members: throw .repeated(name: name)
-            }
-        }
-        return try inserting(value, under: key, then: path.dropFirst(), name: name)
-    }
-
-    func inserting(
+    private mutating func insert(
         _ value: Swift.String,
         under key: Swift.String,
         then rest: ArraySlice<Swift.String>,
-        name: Swift.String
-    ) throws(Form.Error) -> Self {
+        name: Swift.String,
+        index: inout Index
+    ) throws(Form.Error) {
         var members: [Member]
         switch self {
         case .empty: members = []
         case .members(let existing): members = existing
         case .value, .values: throw .repeated(name: name)
         }
-        guard !key.isEmpty, let index = members.firstIndex(where: { $0.key == key }) else {
-            members.append(Member(key: key, node: try Self.empty.inserting(value, at: rest, name: name)))
-            return .members(members)
+        self = .empty
+        let position: Swift.Int
+        if let existing = index.position(of: key, in: members) {
+            position = existing
+        } else {
+            position = members.count
+            members.append(Member(key: key, node: .empty))
+            index.note(members)
         }
-        members[index] = Member(key: key, node: try members[index].node.inserting(value, at: rest, name: name))
-        return .members(members)
+        var child = members[position].node
+        members[position] = Member(key: key, node: .empty)
+        if let next = rest.first {
+            var below = index.take(at: position)
+            try child.insert(value, under: next, then: rest.dropFirst(), name: name, index: &below)
+            index.keep(below, at: position)
+        } else {
+            try child.append(value, name: name)
+        }
+        members[position] = Member(key: key, node: child)
+        self = .members(members)
+    }
+
+    private mutating func append(_ value: Swift.String, name: Swift.String) throws(Form.Error) {
+        switch self {
+        case .empty: self = .value(value)
+        case .value(let first): self = .values([first, value])
+
+        case .values(var values):
+            self = .empty
+            values.append(value)
+            self = .values(values)
+
+        case .members: throw .repeated(name: name)
+        }
     }
 
     @usableFromInline
