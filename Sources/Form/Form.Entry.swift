@@ -74,3 +74,6 @@ extension Form.Numbered {
             )
     }
 }
+
+extension Form.Entry: Swift.Equatable where Value: Swift.Equatable {}
+extension Form.Entry: Swift.Hashable where Value: Swift.Hashable {}

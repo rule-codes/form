@@ -75,3 +75,6 @@ extension Form.Numbered: Form.Coding {
         if let name { buffer = .members([Form.Node.Member(key: name, node: buffer)]) }
     }
 }
+
+extension Form.Numbered: Swift.Equatable where Element: Swift.Equatable {}
+extension Form.Numbered: Swift.Hashable where Element: Swift.Hashable {}

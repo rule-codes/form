@@ -64,3 +64,6 @@ extension Form.Repeated: Form.Coding {
         }
     }
 }
+
+extension Form.Repeated: Swift.Equatable where Element: Swift.Equatable {}
+extension Form.Repeated: Swift.Hashable where Element: Swift.Hashable {}

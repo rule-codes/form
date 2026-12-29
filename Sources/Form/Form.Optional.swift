@@ -65,3 +65,6 @@ extension Form.Optional: Form.Coding {
         }
     }
 }
+
+extension Form.Optional: Swift.Equatable where Wrapped: Swift.Equatable {}
+extension Form.Optional: Swift.Hashable where Wrapped: Swift.Hashable {}

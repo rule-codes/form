@@ -79,3 +79,6 @@ extension Form.Dictionary: Form.Coding {
         buffer = members.isEmpty ? .empty : .members(members)
     }
 }
+
+extension Form.Dictionary: Swift.Equatable where Value: Swift.Equatable {}
+extension Form.Dictionary: Swift.Hashable where Value: Swift.Hashable {}

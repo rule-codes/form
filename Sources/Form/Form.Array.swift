@@ -84,3 +84,6 @@ extension Form.Array {
         return slots.compactMap { $0 }
     }
 }
+
+extension Form.Array: Swift.Equatable where Element: Swift.Equatable {}
+extension Form.Array: Swift.Hashable where Element: Swift.Hashable {}

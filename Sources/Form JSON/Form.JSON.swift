@@ -76,4 +76,7 @@
             }
         }
     }
+
+    extension Form.JSON: Swift.Equatable where Fields: Swift.Equatable {}
+    extension Form.JSON: Swift.Hashable where Fields: Swift.Hashable {}
 #endif
