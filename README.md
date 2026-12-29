@@ -15,6 +15,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Form XML", package: "form")`, which needs `traits: ["XML"]` on the `.package` line
 - `.product(name: "Form Tagged", package: "form")`, which needs `traits: ["Tagged"]` on the `.package` line
 - `.product(name: "Form ISO 4217", package: "form")`, which needs `traits: ["ISO_4217"]` on the `.package` line
+- `.product(name: "Form ISO 8601", package: "form")`, which needs `traits: ["ISO_8601"]` on the `.package` line
 - `.product(name: "Form ISO 3166", package: "form")`, which needs `traits: ["ISO_3166"]` on the `.package` line
 - `.product(name: "Form ISO 639", package: "form")`, which needs `traits: ["ISO_639"]` on the `.package` line
 - `.product(name: "Form IETF RFC 3986", package: "form")`, which needs `traits: ["IETF_RFC_3986"]` on the `.package` line
@@ -37,6 +38,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form XML` (library)
 - `Form Tagged` (library)
 - `Form ISO 4217` (library)
+- `Form ISO 8601` (library)
 - `Form ISO 3166` (library)
 - `Form ISO 639` (library)
 - `Form IETF RFC 3986` (library)
@@ -60,6 +62,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Domain`
 - `ISO_3166`
 - `ISO_4217`
+- `ISO_8601`
 - `ISO_639`
 - `Tagged`
 - `Version`

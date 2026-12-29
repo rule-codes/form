@@ -19,6 +19,7 @@ let package = Package(
         .library(name: "Form XML", targets: ["Form XML"]),
         .library(name: "Form Tagged", targets: ["Form Tagged"]),
         .library(name: "Form ISO 4217", targets: ["Form ISO 4217"]),
+        .library(name: "Form ISO 8601", targets: ["Form ISO 8601"]),
         .library(name: "Form ISO 3166", targets: ["Form ISO 3166"]),
         .library(name: "Form ISO 639", targets: ["Form ISO 639"]),
         .library(name: "Form IETF RFC 3986", targets: ["Form IETF RFC 3986"]),
@@ -41,6 +42,7 @@ let package = Package(
         .trait(name: "Domain"),
         .trait(name: "ISO_3166"),
         .trait(name: "ISO_4217"),
+        .trait(name: "ISO_8601", description: "Form ISO 8601, which codes a duration as its text"),
         .trait(name: "ISO_639"),
         .trait(name: "Tagged"),
         .trait(name: "Version", description: "Form Version, which codes an upstream version as its text"),
@@ -69,6 +71,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
@@ -142,6 +145,14 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_4217"])),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
+            ]
+        ),
+        .target(
+            name: "Form ISO 8601",
+            dependencies: [
+                .target(name: "Form", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .target(
@@ -294,6 +305,16 @@ let package = Package(
                 .target(name: "Form ISO 4217"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
+            ]
+        ),
+        .testTarget(
+            name: "Form ISO 8601 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form Macros"),
+                .target(name: "Form ISO 8601"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .testTarget(
