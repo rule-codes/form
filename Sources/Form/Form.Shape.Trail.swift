@@ -29,3 +29,5 @@ extension Form.Shape.Trail {
         base.identity(of: name)
     }
 }
+
+extension Form.Shape.Trail: Sendable {}

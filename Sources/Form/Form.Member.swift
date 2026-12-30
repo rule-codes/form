@@ -123,5 +123,3 @@ extension Form.Member {
         try place.write(child, into: &members)
     }
 }
-
-extension Form.Member: Swift.Sendable where Value: Swift.Sendable {}
