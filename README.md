@@ -4,7 +4,7 @@ Use this package when you send or read application/x-www-form-urlencoded pairs w
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -29,6 +29,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Form IETF RFC 791", package: "form")`, which needs `traits: ["IETF_RFC_791"]` on the `.package` line
 - `.product(name: "Form IETF RFC 5646", package: "form")`, which needs `traits: ["IETF_RFC_5646"]` on the `.package` line
 - `.product(name: "Form Version", package: "form")`, which needs `traits: ["Version"]` on the `.package` line
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -160,3 +168,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Form(keys:nulls:arrays:absent:)` (macro)
 - `Prefixed(_:)` (macro)
 - `Remaining()` (macro)
+
+### Form_Macros_Implementation
+
+- `Macro` (enum)
+- `Prefixed` (enum)
+- `Remaining` (enum)
