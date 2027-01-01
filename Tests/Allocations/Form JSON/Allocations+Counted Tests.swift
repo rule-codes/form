@@ -12,7 +12,7 @@
         private static let kept4: IETF.RFC.`8259`.Value = IETF.RFC.`8259`.Value.null
         private static let kept5: JSON::JSON = JSON::JSON(Self.kept4)
         private static let kept6: Swift.Int = 1
-        private static let kept7: [Swift.UInt8] = [1, 2, 3]
+        private static let kept7: Form.JSON<Form.Scalar<Swift.Int>>.Buffer = []
 
         @Test
         func `Form.JSON.shape allocates 1`() {

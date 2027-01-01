@@ -120,6 +120,7 @@ let package = Package(
             name: "Form JSON",
             dependencies: [
                 .target(name: "Form"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["JSON"])),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["JSON"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
@@ -276,6 +277,7 @@ let package = Package(
                 .target(name: "Form"),
                 .target(name: "Form Macros"),
                 .target(name: "Form JSON"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["JSON", "Macros"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON", "Macros"])),
             ]
         ),

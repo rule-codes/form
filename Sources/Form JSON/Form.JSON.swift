@@ -20,7 +20,6 @@
     extension Form.JSON: JSON::JSON.Coding {
         public typealias Input = JSON::JSON.Span.Stream
         public typealias Output = Fields.Output
-        public typealias Buffer = [UInt8]
         public typealias Failure = JSON::JSON.Error
 
         public var shape: JSON::JSON.Shape {
@@ -53,7 +52,7 @@
             }
         }
 
-        public func serialize(_ output: borrowing Fields.Output, into buffer: inout [UInt8]) throws(JSON::JSON.Error) {
+        public func serialize(_ output: borrowing Fields.Output, into buffer: inout Buffer) throws(JSON::JSON.Error) {
             JSON::JSON.Encode.encode(try json(output).value, into: &buffer)
         }
 

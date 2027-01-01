@@ -1,4 +1,5 @@
 #if JSON
+    import Byte
     public import Coder
     public import Form
     public import JSON
@@ -31,7 +32,8 @@
                 backward: { (text: borrowing Self) throws(Form::Form.Error) in
                     do throws(JSON::JSON.Error) {
                         let json = try Value.coder.json(text.value)
-                        return Swift.String(decoding: JSON::JSON.Encode.encode(json.value, options: .init(escapeNonASCII: true)), as: UTF8.self)
+                        let bytes: [Byte] = JSON::JSON.Encode.encode(json.value, options: .init(escapeNonASCII: true))
+                        return Swift.String(decoding: bytes, as: UTF8.self)
                     } catch {
                         throw .invalid(path: [], value: "\(Value.self)", expected: "a value that JSON can state")
                     }

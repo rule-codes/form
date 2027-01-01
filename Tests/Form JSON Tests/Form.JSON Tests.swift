@@ -1,4 +1,5 @@
 #if JSON && Macros
+    import Byte
     import Form
     import Form_JSON
     import Form_Macros
@@ -142,8 +143,7 @@
         @Test
         func `JSON text reads as the value and the value writes as JSON text`() throws {
             let form = Form.JSON(Search.fields)
-            var bytes: [UInt8] = []
-            try form.serialize(Search(text: "a"), into: &bytes)
+            let bytes: [Byte] = try form.serialize(Search(text: "a"))
 
             #expect(String(decoding: bytes, as: UTF8.self) == #"{"text":"a"}"#)
             #expect(try form.parse(#"{"text":"a"}"#) == Search(text: "a"))
