@@ -33,6 +33,7 @@ let package = Package(
         .library(name: "Form IETF RFC 791", targets: ["Form IETF RFC 791"]),
         .library(name: "Form IETF RFC 5646", targets: ["Form IETF RFC 5646"]),
         .library(name: "Form Version", targets: ["Form Version"]),
+        .library(name: "Form Test Support", targets: ["Form Test Support"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3986"),
@@ -261,10 +262,20 @@ let package = Package(
                 .product(name: "Version", package: "version", condition: .when(traits: ["Version"])),
             ]
         ),
+        .target(
+            name: "Form Test Support",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Form Tests",
             dependencies: [
                 .target(name: "Form"),
+                .target(name: "Form Test Support"),
+                .product(name: "Coder", package: "coder"),
                 .target(name: "Form Macros"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["Macros"])),
