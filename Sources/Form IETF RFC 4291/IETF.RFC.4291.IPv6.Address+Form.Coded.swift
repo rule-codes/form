@@ -9,7 +9,7 @@
         @usableFromInline
         internal static func formValue(_ text: Swift::String) throws(Form.Error) -> IETF.RFC.`4291`.IPv6.Address {
             do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
-                return try IETF.RFC.`4291`.IPv6.Address(ascii: text.utf8.map { Byte($0) })
+                return try IETF.RFC.`4291`.IPv6.Address(ascii: [Byte](utf8: text))
             } catch {
                 throw .invalid(path: [], value: text, expected: "IPv6 address")
             }

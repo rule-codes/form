@@ -25,7 +25,7 @@
         struct Test {
             @Test
             func `unpadded base64url bytes are written without padding and read with or without it`() throws {
-                let token = Token(token: .init(bytes: [0xFB, 0xFF].map { Byte(bitPattern: $0) }))
+                let token = Token(token: .init(bytes: [Byte](bitPatterns: [0xFB, 0xFF])))
                 #expect(try Token.fields.pairs(token) == [Form.Pair("token", "-_8")])
                 #expect(try Token.fields.parse("token=-_8") == token)
                 #expect(try Token.fields.parse("token=-_8%3D") == token)
@@ -36,7 +36,7 @@
 
             @Test
             func `Base64 bytes are written and read as their text`() throws {
-                let bytes = [0xFB, 0xFF].map { Byte(bitPattern: $0) }
+                let bytes = [Byte](bitPatterns: [0xFB, 0xFF])
                 let file = File(content: .init(bytes: bytes), key: .init(bytes: bytes))
                 let pairs = [Form.Pair("content", "+/8="), Form.Pair("key", "-_8=")]
                 #expect(try File.fields.pairs(file) == pairs)
