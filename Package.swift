@@ -289,6 +289,7 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .target(name: "Form Macros"),
                 .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Test Support", package: "coder"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["Macros"])),
                 .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Macros"])),
             ]

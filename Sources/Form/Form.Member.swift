@@ -9,6 +9,7 @@ extension Form {
         public let prefixed: Swift.Bool
         public let others: Form.Node.Claim?
         public let omits: (@Sendable (Value.Output) -> Swift.Bool)?
+        public private(set) var also: [Swift.String] = []
 
         @inlinable
         public init(_ key: Swift.String, _ value: Value, absent: Value.Output? = nil) {
@@ -62,6 +63,24 @@ extension Form.Member: Sendable where Value: Sendable, Value.Output: Sendable {}
 
 extension Form.Member {
 
+    public func reading(also keys: [Swift.String]) -> Self {
+        var member = self
+        member.also = keys
+        return member
+    }
+
+    @inlinable
+    internal func found(in node: Form.Node) throws(Form.Error) -> (key: Swift.String, node: Form.Node) {
+        var found = (key: key, node: place.read(from: node))
+        for key in also {
+            let other = Form.Node.Place.named(key).read(from: node)
+            guard other != .empty else { continue }
+            guard found.node == .empty else { throw .repeated(name: key) }
+            found = (key, other)
+        }
+        return found
+    }
+
     @inlinable
     public var place: Form.Node.Place {
         others.map(Form.Node.Place.others) ?? (prefixed ? .prefixed(key) : .named(key))
@@ -82,17 +101,20 @@ extension Form.Member {
 
     @inlinable
     public func read(from node: Form.Node) throws(Form.Error) -> Value.Output {
-        let child = place.read(from: node)
+        let (key, child) = try found(in: node)
         if child == .empty, let absent { return absent }
         do throws(Form.Error) {
             return try value.parse(node: child)
         } catch {
-            throw located(error)
+            throw located(error, under: key)
         }
     }
 
     @inlinable
-    internal func located(_ error: Form.Error) -> Form.Error {
+    internal func located(_ error: Form.Error) -> Form.Error { located(error, under: key) }
+
+    @inlinable
+    internal func located(_ error: Form.Error, under key: Swift.String) -> Form.Error {
         guard !prefixed else { return error.prefixed(by: key) }
         guard let path = Form.Node.Path(key) else { return error.within(key) }
         return path.rest.reversed().reduce(error) { $0.within($1) }.within(path.head)

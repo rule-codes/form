@@ -104,6 +104,12 @@
             for name in record.conditional {
                 Self.report(Message(text: "@Form does not code `\(name.text)` inside #if"), at: name, in: context)
             }
+            for refusal in Derivation.Refusal.annotations(of: record) {
+                Self.report(Message(text: refusal.reason), at: refusal.node, in: context)
+            }
+            for member in members where !member.others.isEmpty && (member.isPrefixed || member.isRemaining) {
+                Self.report(Message(text: "@Form reads no further name on `\(member.name)`, which takes many keys: remove `@Also`"), at: record.name, in: context)
+            }
             if members.filter(\.isRemaining).count > 1 {
                 Self.report(Message(text: "@Form reads `@Remaining` on one property only"), at: record.name, in: context)
             }
@@ -114,6 +120,14 @@
                     Self.report(Message(text: text), at: record.name, in: context)
                 }
                 named[member.key] = member.name
+            }
+            for member in members {
+                for key in member.others {
+                    if let first = named[key] {
+                        Self.report(Message(text: "@Form reads the key \(key) for both `\(first)` and `\(member.name)`"), at: record.name, in: context)
+                    }
+                    named[key] = member.name
+                }
             }
         }
     }
