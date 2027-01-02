@@ -31,6 +31,7 @@ let package = Package(
         .library(name: "Form IETF RFC 4291", targets: ["Form IETF RFC 4291"]),
         .library(name: "Form IETF RFC 6570", targets: ["Form IETF RFC 6570"]),
         .library(name: "Form IETF RFC 791", targets: ["Form IETF RFC 791"]),
+        .library(name: "Form IETF RFC 9110", targets: ["Form IETF RFC 9110"]),
         .library(name: "Form IETF RFC 5646", targets: ["Form IETF RFC 5646"]),
         .library(name: "Form Version", targets: ["Form Version"]),
         .library(name: "Form Test Support", targets: ["Form Test Support"]),
@@ -55,6 +56,7 @@ let package = Package(
         .trait(name: "IETF_RFC_4291", description: "Form IETF RFC 4291, which codes an IPv6 address as its text"),
         .trait(name: "IETF_RFC_6570", description: "Form IETF RFC 6570, which codes a URI template as its text"),
         .trait(name: "IETF_RFC_791", description: "Form IETF RFC 791, which codes an IPv4 address as its text"),
+        .trait(name: "IETF_RFC_9110", description: "Form IETF RFC 9110, which codes an HTTP date as its text"),
     ],
     dependencies: [
         .package(
@@ -76,6 +78,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros"]),
@@ -227,6 +230,14 @@ let package = Package(
                 .target(name: "Form"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_3339"])),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["IETF_RFC_3339"])),
+            ]
+        ),
+        .target(
+            name: "Form IETF RFC 9110",
+            dependencies: [
+                .target(name: "Form"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_9110"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["IETF_RFC_9110"])),
             ]
         ),
         .target(
@@ -413,6 +424,15 @@ let package = Package(
                 .target(name: "Form IETF RFC 3339"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_3339"])),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["IETF_RFC_3339"])),
+            ]
+        ),
+        .testTarget(
+            name: "Form IETF RFC 9110 Tests",
+            dependencies: [
+                .target(name: "Form"),
+                .target(name: "Form IETF RFC 9110"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_9110"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["IETF_RFC_9110"])),
             ]
         ),
         .testTarget(
